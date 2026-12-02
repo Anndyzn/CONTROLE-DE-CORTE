@@ -18,9 +18,12 @@ import trabalhosRoutes from "./routes/trabalhos.routes"
 import { prepararTrabalhosCorte } from "./services/trabalho-corte"
 import tecidosDefeitosRoutes from "./routes/tecidos-defeitos.routes"
 import { prepararTecidosDefeitos } from "./services/tecidos-defeitos"
+import manuaisCorteRoutes from './routes/manuais-corte.routes'
+import { prepararManuaisCorte } from './services/manuais-corte'
 
 const app = express()
 
+app.use('/manuais-corte', manuaisCorteRoutes)
 app.use(express.json())
 
 app.use(
@@ -55,7 +58,7 @@ app.use(tecidosDefeitosRoutes)
 const PORT =
   process.env.PORT || 3000
 
-prepararHistoricoAdmin().then(prepararCorrespondenciasSankhya).then(prepararNomesSankhya).then(prepararLancamentosSankhya).then(prepararAcompanhamentoSankhya).then(prepararTrabalhosCorte).then(prepararTecidosDefeitos).then(() => {
+prepararHistoricoAdmin().then(prepararCorrespondenciasSankhya).then(prepararNomesSankhya).then(prepararLancamentosSankhya).then(prepararAcompanhamentoSankhya).then(prepararTrabalhosCorte).then(prepararTecidosDefeitos).then(prepararManuaisCorte).then(() => {
   app.listen(PORT, () => {
     console.log(`Servidor rodando na porta ${PORT}`)
   })

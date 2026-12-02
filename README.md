@@ -20,6 +20,23 @@ em cortes finalizados e criação de outro corte em mesa ocupada.
 
 ## Recursos por tela
 
+**Manuais de corte:** cadastre uma ficha por nome de produto e variação opcional
+(por exemplo, Casal ou Queen). Dentro da ficha, **Adicionar peça** identifica
+componentes como Blazer e Vestido, cada um com suas medidas, orientações e foto
+do risco. A nomenclatura do produto permanece igual. Para uma peça só, seu nome
+é opcional; para várias, cada uma precisa de um nome diferente (até 6 peças).
+Abaixo das peças, **Resultado do corte** reúne observações gerais e uma foto
+opcional do corte completo. Esses campos também aparecem na consulta e na
+impressão, quando preenchidos. A foto do resultado segue o limite de 2 MB.
+Use o mesmo nome do corte, sugerido enquanto digita. No corte selecionado, **Ver
+manual** abre as fichas correspondentes sem limpar os lançamentos; escolha a
+variação e consulte ou imprima. As medidas são texto livre e devem incluir as
+unidades. A foto é opcional (JPG, PNG ou WebP, até 2 MB), armazenada no banco e
+incluída no backup completo. Cada peça pode ter uma foto. Editar mantém as fotos existentes até substituí-las ou
+marcar sua remoção. Arquivar retira a ficha da consulta e preserva o registro.
+Se duas pessoas editarem a mesma ficha, a segunda gravação é bloqueada para
+evitar sobrescrever uma alteração sem conferência.
+
 A navegação usa um menu lateral que pode ser recolhido e lembra a preferência neste
 navegador. Na Home, a busca fica compacta acima das mesas. Abrir um corte destaca a
 área de lançamento; **Voltar às mesas** e **Continuar corte** alternam a visualização

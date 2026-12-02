@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manuais de corte — Dimepor</title>
+  <link rel="icon" href="/favicon.png"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/pages/manuais.css">
+  <script type="module" src="js/core/layout.js"></script>
+</head>
+<body class="page-consultar page-manuais">
+  <main class="container">
+    <header class="app-header app-header-modern"><div class="header-main"><div class="header-text"><span class="system-tag">Dimepor</span><h1>Manuais de corte</h1><p>Medidas, orientações e riscos para consultar antes de cortar.</p></div></div></header>
+    <nav class="system-nav" aria-label="Navegação principal"><a href="index.html">Início</a><a href="consultar.html">Consultar</a><a href="sankhya.html">Sankhya</a><a href="tecidos.html">Tecidos com defeito</a><a href="manuais.html" aria-current="page">Manuais de corte</a><a href="admin.html">Admin</a></nav>
+    <section class="section-card">
+      <div class="manuais-topo"><div><h2>Fichas de referência</h2><p class="section-help">Cada produto reúne suas peças, medidas e fotos do risco.</p></div><button id="novoManual" type="button">+ Novo manual</button></div>
+      <form id="buscaManuais" class="manuais-busca"><label for="buscaManual">Produto ou variação</label><div><input id="buscaManual" type="search" maxlength="200" placeholder="Ex.: EDREDON"><button class="btn-secondary" type="submit">Buscar</button></div></form>
+      <p id="estadoManuais" class="small-help" role="status">Carregando manuais…</p>
+      <div id="listaManuais" class="manuais-lista" aria-busy="true"></div>
+    </section>
+    <section id="editorManual" class="section-card" hidden>
+      <div class="manuais-topo"><h2 id="tituloEditorManual">Novo manual</h2><button id="cancelarManual" type="button" class="btn-secondary">Cancelar</button></div>
+      <form id="formManual">
+        <fieldset id="camposManual" class="manual-campos">
+          <div class="manual-grade">
+            <div class="form-group"><label for="produtoManual">Produto</label><input id="produtoManual" required maxlength="200" list="nomesProdutosManual" autocomplete="off" placeholder="Use o mesmo nome do corte"><datalist id="nomesProdutosManual"></datalist><span class="small-help">Digite para sugerir os nomes já usados no sistema.</span></div>
+            <div class="form-group"><label for="variacaoManual">Tamanho ou versão <span class="small-help">opcional</span></label><input id="variacaoManual" maxlength="100" placeholder="Ex.: modelo do risco"><span class="small-help">Deixe vazio se o produto tiver apenas uma versão.</span></div>
+          </div>
+          <div class="manual-pecas-topo"><h3>Peças deste produto</h3><p class="small-help">Ex.: no CONJUNTO FEMININO, adicione Blazer e Vestido. Cada peça tem suas medidas e foto.</p></div>
+          <div id="pecasManual" class="manual-pecas-editor"></div>
+          <button id="adicionarPecaManual" type="button" class="btn-secondary">+ Adicionar peça</button>
+          <section class="manual-resultado-editor" aria-labelledby="tituloResultadoManual">
+            <h3 id="tituloResultadoManual">Resultado do corte <span class="small-help">opcional</span></h3>
+            <p class="small-help">Mostre como o corte completo deve ficar e registre os cuidados que valem para todas as peças.</p>
+            <div class="manual-grade">
+              <div class="form-group"><label for="resultadoManual">Resultado esperado e observações gerais</label><textarea id="resultadoManual" rows="4" maxlength="6000" placeholder="Ex.: o conjunto deve conter 1 blazer e 1 vestido, na mesma cor. Confira as medidas das duas peças antes de liberar."></textarea></div>
+              <div class="form-group"><label for="fotoResultadoManual">Foto do corte completo</label><input id="fotoResultadoManual" type="file" accept="image/jpeg,image/png,image/webp"><span class="small-help">JPG, PNG ou WebP, até 2 MB.</span><img id="previaResultadoManual" class="manual-previa" alt="Prévia do resultado do corte completo" hidden><label id="removerResultadoManualLinha" class="manual-remover" hidden><input id="removerResultadoManual" type="checkbox"> Remover a foto existente</label></div>
+            </div>
+          </section>
+        </fieldset>
+        <p id="erroManual" class="manual-erro" role="alert" hidden></p>
+        <div class="manuais-rodape"><span class="small-help">Confira as medidas antes de disponibilizar a ficha.</span><button id="salvarManual" type="submit">Salvar manual</button></div>
+      </form>
+    </section>
+  </main>
+  <dialog id="visualizarManual" class="manual-dialog" aria-labelledby="tituloVisualizarManual">
+    <div class="manuais-topo"><h2 id="tituloVisualizarManual">Manual de corte</h2><button id="fecharVisualizarManual" type="button" class="btn-secondary">Fechar</button></div>
+    <p id="estadoVisualizarManual" class="small-help" role="status"></p>
+    <div id="conteudoManual"></div>
+    <div id="acoesVisualizarManual" class="manual-acoes" hidden><button id="imprimirManual" type="button">Imprimir ficha</button><button id="editarManual" type="button" class="btn-secondary">Editar</button><button id="arquivarManual" type="button" class="inicio-link inicio-link-perigo">Arquivar</button></div>
+  </dialog>
+  <div id="toastContainer" class="toast-container"></div>
+  <script type="module" src="js/pages/manuais/main.js"></script>
+</body></html>

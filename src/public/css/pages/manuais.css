@@ -1,0 +1,47 @@
+.manuais-topo,.manuais-rodape { display:flex;align-items:center;justify-content:space-between;gap:18px; }
+.page-manuais h2 { margin:0;border:0;padding:0;font-size:18px; }
+.manuais-busca { margin:20px 0 8px;max-width:700px; }
+.manuais-busca > div { display:flex;gap:10px; }.manuais-busca input { flex:1;min-width:0; }
+.manuais-lista { display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px; }
+.manual-card { display:grid;gap:8px;padding:17px;border:1px solid #dce5ef;border-radius:10px;background:#fafcfe;min-width:0; }
+.manual-card strong { font-size:13px;line-height:1.5;overflow-wrap:anywhere; }.manual-card > span { font-size:12px;color:#617792; }
+.manual-card .manual-card-rodape { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px; }
+.manual-card small { font-size:10px;color:#73859a; }.manual-card button { min-width:0;min-height:33px;padding:7px 12px; }
+.manual-campos { border:0;padding:20px 0 0;margin:0;min-width:0; }
+.manual-grade { display:grid;grid-template-columns:2fr 1fr;gap:18px; }
+.manual-campos textarea { width:100%;padding:12px;border:1px solid #ccdaeb;border-radius:8px;resize:vertical;font:inherit;font-size:13px;line-height:1.6; }
+.manual-campos input[type=file] { padding:8px;height:auto; }
+.manual-previa { display:block;max-height:230px;max-width:100%;object-fit:contain;border:1px solid #dce5ef;border-radius:8px;margin-top:12px; }
+.manual-remover { display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px; }.manual-remover input { width:auto;min-height:0; }
+.manual-erro { padding:12px;background:#fff0f0;border:1px solid #edc6c6;border-radius:8px;color:#a22b32;font-size:12px;line-height:1.6; }
+.manuais-rodape { border-top:1px solid #dce5ef;margin-top:12px;padding-top:16px; }
+.manual-dialog { width:min(850px,calc(100vw - 40px));max-height:90vh;overflow:auto;border:1px solid #d1dfed;border-radius:14px;padding:26px;color:#203b5c;box-shadow:0 25px 80px #122f4d40; }
+.manual-dialog::backdrop { background:#172c4670;backdrop-filter:blur(3px); }
+.manual-dialog .manuais-topo h2 { font-size:18px;overflow-wrap:anywhere; }
+.manual-dialog .manuais-topo button { min-width:0; }
+.manual-secao { margin:18px 0; }.manual-secao h3 { font-size:12px;color:#617792;margin:0 0 8px; }
+.manual-medidas { white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8;background:#f4f7fb;border:1px solid #dce5ef;border-radius:9px;padding:15px; }
+.manual-orientacoes { white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.8; }
+.manual-foto { display:block;width:100%;max-height:390px;object-fit:contain;background:#f5f7fa;border:1px solid #dce5ef;border-radius:8px;margin:10px 0; }.manual-foto.ampliada { max-height:none; }
+.manual-acoes { display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid #dce5ef;padding-top:16px; }
+.manual-dialog select { width:100%;margin:12px 0; }
+.manual-acoes-corte { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+.manual-acoes-corte button { min-width:0; }
+.manual-card { text-align:left;white-space:normal; }
+.manual-pecas-topo { margin:18px 0 12px; }.manual-pecas-topo h3 { font-size:14px;margin:0 0 6px; }
+.manual-pecas-editor { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:14px; }
+.manual-peca-editor { min-width:0;border:1px solid #dce5ef;border-radius:12px;background:#fafcfe;padding:18px; }
+.manual-peca-editor:only-child { grid-column:1/-1; }
+.manual-peca-editor .manuais-topo { margin-bottom:14px; }.manual-peca-editor h3 { margin:0;font-size:14px; }
+.manual-peca-editor button { min-width:0; }.manual-peca-editor .form-group { margin:0 0 14px; }
+.manual-peca-ficha { margin:20px 0;padding:18px;border:1px solid #dce5ef;border-radius:12px; }
+.manual-peca-ficha > h3 { margin:0 0 14px;font-size:17px;color:#203b5c; }
+.page-manuais [hidden],.manual-dialog [hidden] { display:none!important; }
+.manual-resultado-editor { margin-top:24px;padding:20px;border:1px solid #d3e0ee;border-radius:12px;background:#f3f7fc; }
+.manual-resultado-editor h3 { margin:0 0 6px;font-size:15px; }.manual-resultado-editor > p { margin:0 0 16px; }
+.manual-resultado-editor .manual-grade { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.manual-resultado-ficha { background:#f3f7fc;border-color:#b9cfe7; }
+@media(max-width:900px){.manual-resultado-editor .manual-grade{grid-template-columns:1fr}}
+.manual-secao h4 { font-size:12px;color:#617792;margin:0 0 8px; }
+@media(max-width:900px){.manual-pecas-editor{grid-template-columns:1fr}}
+@media(max-width:760px){.manual-grade{grid-template-columns:1fr}.manuais-topo,.manuais-rodape{flex-wrap:wrap}.manual-dialog{padding:18px}.manuais-busca>div{flex-wrap:wrap}}

@@ -44,3 +44,4 @@ jobs:
       - run: npm run test:backup
       - run: npm run test:padronizacao
       - run: npm run test:tecidos
+      - run: npm run test:manuais
