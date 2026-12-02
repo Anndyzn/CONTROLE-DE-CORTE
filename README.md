@@ -28,6 +28,12 @@ do risco. A nomenclatura do produto permanece igual. Para uma peça só, seu nom
 Abaixo das peças, **Resultado do corte** reúne observações gerais e uma foto
 opcional do corte completo. Esses campos também aparecem na consulta e na
 impressão, quando preenchidos. A foto do resultado segue o limite de 2 MB.
+As fotos já cadastradas aparecem na edição, com **Ver foto**, **Substituir foto**,
+**Tirar foto** e **Excluir foto**. A câmera é oferecida nos dispositivos compatíveis;
+no computador, o seletor de arquivos continua disponível. A última foto escolhida
+substitui a anterior ao salvar o manual. Fotos de câmera maiores que 2 MB são
+ajustadas no navegador (originais de até 30 MB), mantendo o limite de armazenamento.
+**Desfazer** recupera a foto cadastrada antes de salvar a alteração.
 Use o mesmo nome do corte, sugerido enquanto digita. No corte selecionado, **Ver
 manual** abre as fichas correspondentes sem limpar os lançamentos; escolha a
 variação e consulte ou imprima. As medidas são texto livre e devem incluir as

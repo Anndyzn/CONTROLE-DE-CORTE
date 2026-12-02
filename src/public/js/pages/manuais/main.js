@@ -11,7 +11,7 @@ function erro(m){el('erroManual').textContent=m;el('erroManual').hidden=!m}
 function aviso(m){el('estadoManuais').textContent=m}
 function alterar(){sujo=true;chave=crypto.randomUUID()}
 const pecas=criarEditorPecas(el('pecasManual'),{alterar,erro})
-const resultado=criarEditorResultado({erro})
+const resultado=criarEditorResultado({erro,alterar})
 async function descartar(){return !sujo||await confirmarAcao('Descartar as alterações desta ficha?',{titulo:'Alterações pendentes',confirmar:'Descartar'})}
 async function listar(){
   const seq=++busca;aviso('Carregando manuais…');el('listaManuais').setAttribute('aria-busy','true')
@@ -22,7 +22,7 @@ async function listar(){
     for(const m of d.manuais){
       const b=document.createElement('button');b.type='button';b.className='manual-card btn-secondary'
       const t=document.createElement('strong');t.textContent=m.produto
-      const v=document.createElement('span');v.textContent=m.variacao||'Padrão'
+      const v=document.createElement('span');v.className='manual-card-versao';v.textContent=`Versão: ${m.variacao||'Padrão'}`
       const a=document.createElement('span');a.className='small-help';a.textContent=m.nomes_pecas?.filter(Boolean).join(' + ')||(m.tem_foto?'Ver medidas e foto →':'Ver medidas →')
       b.append(t,v,a);b.addEventListener('click',()=>abrir(m.id));el('listaManuais').append(b)
     }

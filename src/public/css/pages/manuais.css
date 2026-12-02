@@ -28,6 +28,9 @@
 .manual-acoes-corte { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
 .manual-acoes-corte button { min-width:0; }
 .manual-card { text-align:left;white-space:normal; }
+.page-manuais .container .manual-card { height:auto;min-height:110px;display:grid;align-content:start;justify-items:start;gap:8px;padding:16px;text-align:left;white-space:normal; }
+.manual-card > .manual-card-versao { display:block;width:100%;font-size:11px;font-weight:500;line-height:1.6;color:#526985;overflow-wrap:anywhere; }
+.manual-card > .small-help { font-size:10px;font-weight:400;line-height:1.5;overflow-wrap:anywhere; }
 .manual-pecas-topo { margin:18px 0 12px; }.manual-pecas-topo h3 { font-size:14px;margin:0 0 6px; }
 .manual-pecas-editor { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:14px; }
 .manual-peca-editor { min-width:0;border:1px solid #dce5ef;border-radius:12px;background:#fafcfe;padding:18px; }
@@ -43,5 +46,9 @@
 .manual-resultado-ficha { background:#f3f7fc;border-color:#b9cfe7; }
 @media(max-width:900px){.manual-resultado-editor .manual-grade{grid-template-columns:1fr}}
 .manual-secao h4 { font-size:12px;color:#617792;margin:0 0 8px; }
+.manual-foto-rotulo { display:block;font-size:12px;font-weight:600;color:#526985;margin-bottom:8px; }
+.manual-foto-acoes { display:flex;flex-wrap:wrap;gap:8px;align-items:center; }.manual-foto-acoes button { min-width:0;min-height:33px;padding:7px 11px;font-size:11px; }
+.manual-editor-foto .manual-previa { width:100%;max-height:250px;margin:0 0 9px; }.manual-editor-foto > p { margin:8px 0 10px;line-height:1.6; }
+.manual-foto-dialog { width:min(1100px,calc(100vw - 40px)); }.manual-foto-dialog > button { display:block;margin:0 0 14px auto; }.manual-foto-dialog > img { display:block;max-width:100%;height:auto;margin:auto; }
 @media(max-width:900px){.manual-pecas-editor{grid-template-columns:1fr}}
 @media(max-width:760px){.manual-grade{grid-template-columns:1fr}.manuais-topo,.manuais-rodape{flex-wrap:wrap}.manual-dialog{padding:18px}.manuais-busca>div{flex-wrap:wrap}}
