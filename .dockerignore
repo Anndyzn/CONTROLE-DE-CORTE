@@ -12,3 +12,6 @@ outputs
 *.backup
 *.db
 .sql
+.auth.local.json
+.auth.local.json.tmp
+.teste.local.json

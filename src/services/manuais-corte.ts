@@ -66,6 +66,8 @@ export async function prepararManuaisCorte() {
       CHECK(foto_tipo IS NULL OR foto_tipo IN ('image/jpeg','image/png','image/webp'))
     )`)
     await c.query(`ALTER TABLE manuais_corte
+      ADD COLUMN IF NOT EXISTS duplicado_de INTEGER REFERENCES manuais_corte(id),
+      ADD COLUMN IF NOT EXISTS versao_origem INTEGER,
       ADD COLUMN IF NOT EXISTS resultado TEXT NOT NULL DEFAULT '',
       ADD COLUMN IF NOT EXISTS resultado_foto BYTEA CHECK(resultado_foto IS NULL OR octet_length(resultado_foto)<=2097152),
       ADD COLUMN IF NOT EXISTS resultado_foto_tipo TEXT CHECK(resultado_foto_tipo IS NULL OR resultado_foto_tipo IN ('image/jpeg','image/png','image/webp'))`)
@@ -93,6 +95,8 @@ export async function prepararManuaisCorte() {
 export async function listarManuais(busca: unknown = '', produto: unknown = '') {
   const termo=texto(busca,'a busca',200), exato=nome(texto(produto,'o produto',200))
   const r=await db.query(`SELECT id,produto,variacao,versao,atualizado_em,
+    (resultado_foto IS NOT NULL) AS tem_foto_resultado,
+    (SELECT p.id FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id AND p.foto IS NOT NULL ORDER BY p.ordem LIMIT 1) AS foto_peca_id,
     EXISTS(SELECT 1 FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id AND p.foto IS NOT NULL) AS tem_foto,
     ARRAY(SELECT nome FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id ORDER BY ordem) AS nomes_pecas FROM manuais_corte
     WHERE arquivado_em IS NULL AND ($1='' OR produto=$1) AND ($2='' OR strpos(upper(produto||' '||variacao),upper($2))>0)
@@ -188,4 +192,32 @@ export async function arquivarManual(id:number,d:any) {
   const r=await db.query('UPDATE manuais_corte SET arquivado_em=CURRENT_TIMESTAMP,atualizado_em=CURRENT_TIMESTAMP,versao=versao+1 WHERE id=$1 AND versao=$2 AND arquivado_em IS NULL RETURNING id',[id,versao(d?.versao)])
   if(!r.rows.length)throw new ErroRegra(412,'A ficha mudou. Atualize antes de arquivar.')
   return {arquivado:true}
+}
+export async function duplicarManual(id:number,d:any){
+  const produto=nome(texto(d?.produto,'o nome do produto',200,true)),variacao=nome(texto(d?.variacao??'','a versão',100)),v=versao(d?.versao)
+  if(typeof d?.chave_envio!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.chave_envio))throw new ErroRegra(400,'Identificação de envio inválida. Reabra a duplicação.')
+  const c=await db.connect()
+  async function reenviado(){
+    const anterior=(await c.query('SELECT id,produto,variacao,duplicado_de,versao_origem,arquivado_em FROM manuais_corte WHERE chave_envio=$1 FOR UPDATE',[d.chave_envio])).rows[0]
+    if(!anterior)return null
+    if(anterior.arquivado_em||anterior.produto!==produto||anterior.variacao!==variacao||anterior.duplicado_de!==id||anterior.versao_origem!==v)throw new ErroRegra(409,'Este envio já foi usado. Confira a ficha existente antes de duplicar novamente.')
+    return lerManual(c,anterior.id)
+  }
+  try{
+    await c.query('BEGIN')
+    let salvo=await reenviado()
+    if(!salvo){
+      const origem=(await c.query('SELECT id FROM manuais_corte WHERE id=$1 AND versao=$2 AND arquivado_em IS NULL FOR SHARE',[id,v])).rows[0]
+      if(!origem)throw new ErroRegra(412,'O manual original mudou ou foi arquivado. Atualize a lista antes de duplicar.')
+      const r=await c.query(`INSERT INTO manuais_corte(chave_envio,produto,variacao,medidas,orientacoes,resultado,resultado_foto,resultado_foto_tipo,duplicado_de,versao_origem)
+        SELECT $1,$2,$3,medidas,orientacoes,resultado,resultado_foto,resultado_foto_tipo,id,$5 FROM manuais_corte WHERE id=$4
+        ON CONFLICT(chave_envio) DO NOTHING RETURNING id`,[d.chave_envio,produto,variacao,id,v])
+      if(r.rows[0]){
+        await c.query(`INSERT INTO manuais_corte_pecas(manual_id,ordem,nome,medidas,orientacoes,foto,foto_tipo)
+          SELECT $1,ordem,nome,medidas,orientacoes,foto,foto_tipo FROM manuais_corte_pecas WHERE manual_id=$2`,[r.rows[0].id,id])
+        salvo=await lerManual(c,r.rows[0].id)
+      }else salvo=await reenviado()
+    }
+    await c.query('COMMIT');return salvo
+  }catch(e){await c.query('ROLLBACK');conflito(e)}finally{c.release()}
 }

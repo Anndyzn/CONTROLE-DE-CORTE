@@ -1,15 +1,12 @@
 import "dotenv/config"
 import { Pool } from "pg"
+import { configurarAmbiente } from './ambiente'
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL não configurada no .env")
-}
+const configuracao = configurarAmbiente()
 
 const dbPg = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: {
-    rejectUnauthorized: false
-  }
+  connectionString: configuracao.conexao,
+  ssl: configuracao.ssl
 })
 
 dbPg.on("connect", () => {

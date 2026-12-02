@@ -6,6 +6,115 @@ para facilitar o lançamento manual no Sankhya.
 
 ## Uso diário
 
+O sistema exige login. A conta **equipe** usa as funções diárias; **admin** também
+pode corrigir/excluir registros, reabrir cortes/PIs, padronizar nomes, gerenciar
+vínculos Sankhya e criar/editar/arquivar manuais. Tecidos com defeito mantém as
+ações atuais para a equipe. Os operadores continuam informados nos lançamentos;
+a conta compartilhada não identifica qual pessoa estava usando o computador.
+
+A equipe pode corrigir **somente a hora de início de um trabalho ainda aberto**,
+informando responsável e motivo. Data, operador e turno permanecem como estavam;
+cancelar o início e corrigir produção já lançada continuam restritos ao Admin.
+O servidor confere a versão, impede horários futuros e registra antes/depois no
+histórico, inclusive a conta compartilhada que fez a correção.
+
+**Solicitar correção:** com um corte aberto na Home ou na Consulta, a equipe pode
+clicar em **Solicitar correção**, informar seu nome e descrever o erro. O pedido
+não muda produção ou PIs. Em **Admin → Pedidos**, o administrador abre o corte na
+aba Correções, faz o ajuste com a justificativa existente e depois responde e
+conclui o pedido. Os filtros separam pendentes e atendidos; a equipe consulta a
+resposta em **Pedidos deste corte**, no mesmo botão. Reenviar após falha de rede
+não duplica o pedido, e respostas concorrentes não sobrescrevem uma resposta salva.
+
+Para retomar produção finalizada, edite o último lançamento no Admin e mude o
+status para **Em produção**; a mesa deve estar livre. **Reabrir PIs** é uma ação
+separada. Correções em registros existentes podem ser feitas diretamente pelo
+Admin, sem transformar o pedido em uma reabertura automática.
+
+### Configurar os acessos antes de iniciar ou publicar
+
+```powershell
+npm.cmd run auth:setup
+npm.cmd run dev
+```
+
+O primeiro comando pede, no terminal, um **código de ativação da equipe** e as
+senhas de **admin** e **teste**, com pelo menos 6 caracteres e sem exibir a digitação.
+Salva apenas hashes scrypt em `.auth.local.json`, ignorado pelo Git. Entregue o
+código à equipe: na tela de login, **Primeiro acesso da equipe** permite informar
+esse código e escolher/confirmar a senha compartilhada. Após criar, todos entram
+com o usuário **equipe** e essa senha. O código não serve para os acessos seguintes.
+A senha escolhida fica como hash no PostgreSQL e não é apagada por reinício ou deploy;
+tentativas simultâneas de cadastro não substituem a primeira senha salva.
+
+Não envie senhas pelo chat nem adicione esse arquivo ao repositório. Para gerar
+outro código de ativação e redefinir as senhas de admin/teste, execute
+`npm.cmd run auth:setup -- --redefinir` e reinicie o servidor. A troca invalida as
+sessões antigas e permite que a equipe escolha outra senha. No Render, atualize
+também `AUTH_CREDENTIALS` com o novo arquivo antes de reiniciar. Configurações antigas
+com hash direto de equipe continuam aceitas; para habilitar o primeiro acesso,
+gere a configuração nova. Não há cadastro livre ou recuperação por e-mail nesta etapa.
+
+**Render:** antes do deploy desta mudança, crie a variável secreta `AUTH_CREDENTIALS`
+com o conteúdo JSON de `.auth.local.json` (hashes, não senhas), mantenha
+`APP_ENV=producao` e `NODE_ENV=production`. O servidor recusa iniciar sem a
+configuração dos acessos. Use o endereço HTTPS do serviço. Em Docker Compose,
+forneça também `AUTH_CREDENTIALS` no ambiente do comando Compose.
+
+As sessões duram 12 horas, ficam no PostgreSQL e usam cookies HttpOnly/SameSite;
+em HTTPS também usam Secure. Sair revoga a sessão no servidor. Cinco tentativas
+por conta/IP em 15 minutos bloqueiam novas tentativas; também há um limite de 30
+por IP no período. Toda alteração confere a origem e as permissões no servidor.
+O histórico administrativo mantém o responsável informado e registra também a
+conta autenticada. Se a sessão expirar durante um formulário, um aviso permite
+entrar novamente em outra aba, preservando o preenchimento da tela aberta.
+Rascunhos ficam separados por conta e ambiente; os antigos são migrados para
+**equipe** no primeiro uso. Sair não apaga os rascunhos daquela conta.
+
+### Ambiente de testes separado, neste PC
+
+Com o Docker Desktop aberto e as senhas já configuradas:
+
+```powershell
+npm.cmd run teste:iniciar
+```
+
+Abra `http://localhost:3002` e entre com **teste** para simular a equipe ou **admin**
+para testar correções. Uma faixa amarela identifica esse ambiente. O comando cria
+um PostgreSQL local exclusivo na porta 5434, com volume persistente e banco vazio;
+nenhum corte, foto ou cadastro real é importado. Credenciais técnicas locais ficam
+em `.teste.local.json`, ignorado pelo Git. Ao encerrar o servidor com Ctrl+C,
+o banco permanece disponível; pode ser parado com `docker stop controle-corte-teste-db`.
+
+**teste** não entra em produção, **equipe** não entra no ambiente de testes, e os
+cookies de cada ambiente são separados. Para hospedar testes em outro serviço,
+use `APP_ENV=teste`, `TEST_DATABASE_URL` de outro banco já inicializado e os hashes
+em `AUTH_CREDENTIALS`; o servidor rejeita a mesma identidade de banco quando
+`DATABASE_URL` também estiver definida. Não há troca de banco dentro de uma sessão.
+
+Verificação de acesso em PostgreSQL descartável: `npm.cmd run test:acesso`.
+
+### Lançamentos
+
+**Admin → Avisos:** edite a frase e o complemento dos lembretes, adicione/remova
+horários (até 10) e escolha segunda a sexta ou todos os dias. Os padrões continuam
+06:00 e 07:30 em Brasília. Os lembretes recorrentes ficam disponíveis por uma hora;
+desativá-los não impede um aviso avulso. A configuração e os avisos ficam no banco
+e são incluídos no backup. Atualizações concorrentes da configuração são recusadas.
+
+Na mesma aba, **Enviar um aviso** permite publicar agora ou agendar uma data/hora
+de Brasília, com validade de 15 minutos, 30 minutos, 1 hora ou 2 horas. O histórico
+mostra os últimos 20 avisos avulsos e permite cancelar os ativos/agendados.
+O envio pode ser repetido após falha de rede sem duplicar o aviso.
+
+Os computadores consultam os avisos a cada 15 segundos com a página visível, e
+ao voltar para ela. O relógio do servidor define a disponibilidade; não há envio
+de push com o navegador fechado. Avisos simultâneos são exibidos em sequência.
+**Entendi/Fechar** dispensa somente naquela estação/conta, inclusive nas outras
+abas dela. O som toca uma vez por aviso e pode ser silenciado naquele computador.
+O navegador precisa liberar áudio após interação; há **Ativar som** no aviso e
+**Testar som neste PC** no Admin. O teste de som não envia uma mensagem para a equipe.
+
 1. Crie um corte em uma mesa livre, usando as sugestões de nomes existentes.
 2. Use **Assumir** para registrar operador, turno e início do trabalho.
 3. Ao lançar a produção, confirme o início e informe término real, folha final
@@ -19,6 +128,28 @@ O servidor impede valores negativos, folha final menor que a inicial, produção
 em cortes finalizados e criação de outro corte em mesa ocupada.
 
 ## Recursos por tela
+
+As telas compartilham espaçamentos, ações e destaque de foco. Na Home, a mesa
+com trabalho iniciado hoje destaca operador e horário, mantendo a última produção
+separada. Na Consulta, filtros ficam no topo e, em telas de computador, os detalhes
+abrem ao lado dos resultados; **Fechar detalhes** preserva a busca. Também é
+possível abrir uma linha com Enter ou Espaço. No Sankhya, os PIs ficam agrupados
+por cor, com códigos destacados e situação por PI; copiar continua sem marcar
+um lançamento. Em Tecidos, o primeiro registro de cada NF resume as peças e
+metros daquela página e a seleção fica próxima da tabela. No Admin, as seções
+Correções, Nomenclaturas e Histórico têm uma orientação curta por área.
+Os cartões dos Manuais exibem miniatura do resultado (ou de uma peça), versão e
+componentes. As imagens são carregadas conforme se aproximam da área visível.
+Nos cartões dos Manuais, o menu **⋯** oferece Editar, Duplicar e Arquivar. Duplicar
+cria outra ficha com produto/versão próprios e copia peças, medidas, observações e
+fotos; alterações posteriores na cópia não mudam a original. O envio pode ser
+repetido após falha de rede sem criar outra cópia. Um original alterado durante
+a conferência exige atualizar a lista antes de duplicar.
+Na Consulta, os detalhes têm abas **Resumo**, **Produção** e **PIs**, sem limpar a
+busca nem os dados ao alternar. Em tabelas das outras áreas, a primeira coluna
+e as ações permanecem visíveis ao rolar para os lados no computador.
+**Ver foto** e **Ampliar foto** oferecem zoom, giro de 90° e ajuste à tela. Esses
+controles alteram somente a visualização, mantendo o arquivo e a impressão originais.
 
 **Manuais de corte:** cadastre uma ficha por nome de produto e variação opcional
 (por exemplo, Casal ou Queen). Dentro da ficha, **Adicionar peça** identifica

@@ -41,18 +41,25 @@ function atualizarSelecaoTecidos() {
   $('selecionarPaginaTecidos').checked = !!pecasVisiveis.length && marcadas === pecasVisiveis.length
   $('selecionarPaginaTecidos').indeterminate = marcadas > 0 && marcadas < pecasVisiveis.length
   $('selecionarPaginaTecidos').disabled = !pecasVisiveis.length
-  for (const [id, check] of checksTecidos) check.checked = selecaoTecidos.has(id)
+  for (const [id, check] of checksTecidos) {
+    check.checked = selecaoTecidos.has(id)
+    check.closest?.('tr')?.classList.toggle('tecidos-selecionado',check.checked)
+  }
 }
 function limparSelecaoTecidos() { selecaoTecidos.clear(); atualizarSelecaoTecidos() }
 function renderizar(itens) {
   const corpo = $('listaTecidos'); corpo.replaceChildren()
   pecasVisiveis = itens; checksTecidos.clear()
   let nfAnterior = null
+  const grupos=new Map()
+  for(const i of itens){const g=grupos.get(i.nf)||{quantidade:0,metros:0};g.quantidade++;g.metros+=Number(i.metros)||0;grupos.set(i.nf,g)}
   for (const item of itens) {
+    const primeiraDaNF=nfAnterior!==item.nf
     const novaNF = nfAnterior !== null && item.nf !== nfAnterior
     const tr = elemento('tr', null, corpo, [status === 'RESOLVIDO' ? 'tecidos-resolvido' : '', novaNF ? 'tecidos-inicio-nf' : ''].filter(Boolean).join(' '))
     nfAnterior = item.nf
     const celulaNF = elemento('td', null, tr)
+    if(primeiraDaNF)celulaNF.className='tecidos-nf-principal'
     if (status === 'PENDENTE') {
       const check = elemento('input', null, celulaNF)
       check.type = 'checkbox'; check.setAttribute('aria-label', `Selecionar peça ${item.id}, NF ${item.nf}, ${item.tecido}`)
@@ -65,7 +72,8 @@ function renderizar(itens) {
         atualizarSelecaoTecidos()
       })
     }
-    elemento('span', item.nf, celulaNF)
+    elemento(primeiraDaNF?'strong':'span', item.nf, celulaNF)
+    if(primeiraDaNF){const g=grupos.get(item.nf);elemento('small',`${g.quantidade} peça(s) · ${numero(g.metros)} m nesta página`,celulaNF)}
     const tecido = elemento('td', null, tr)
     elemento('strong', item.tecido, tecido)
     if (item.cor) elemento('small', item.cor, tecido)

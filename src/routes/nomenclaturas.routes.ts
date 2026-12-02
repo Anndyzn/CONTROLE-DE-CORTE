@@ -8,7 +8,7 @@ function erroResposta(res: import("express").Response, erro: unknown) {
   console.error("Falha na padronização de nomes:", erro)
   res.status(500).json({erro: "Não foi possível concluir a operação. Atualize a prévia e tente novamente."})
 }
-router.get("/admin/nomenclaturas", async (req, res) => {
+router.get(["/admin/nomenclaturas", "/nomenclaturas/sugestoes"], async (req, res) => {
   try {
     const tipo = tipoNome(req.query.tipo)
     const busca = req.query.busca ?? ""

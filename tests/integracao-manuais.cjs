@@ -55,6 +55,19 @@ test('manuais: cadastro, reenvio, fotos, edição concorrente e arquivo em Postg
     const c=(await req('','POST',conjunto)).data.manual
     assert.equal(c.pecas.length,2);assert.deepEqual(c.pecas.map(p=>p.nome),['BLAZER','VESTIDO'])
     assert.equal(c.resultado,conjunto.resultado);assert.equal(c.tem_foto_resultado,true);assert.equal(c.resultado_foto,undefined)
+    const pedidoCopia={produto:c.produto,variacao:'NOVA VERSÃO',versao:c.versao,chave_envio:crypto.randomUUID()}
+    const [copiaA,copiaB]=await Promise.all([req(`/${c.id}/duplicar`,'POST',pedidoCopia),req(`/${c.id}/duplicar`,'POST',pedidoCopia)])
+    assert.equal(copiaA.status,201);assert.equal(copiaB.status,201);assert.equal(copiaA.data.manual.id,copiaB.data.manual.id)
+    const copia=copiaA.data.manual;assert.notEqual(copia.id,c.id);assert.equal(copia.pecas.length,2);assert.equal(copia.resultado,c.resultado);assert.equal(copia.tem_foto_resultado,true)
+    assert.notEqual(copia.pecas[0].id,c.pecas[0].id)
+    const fotoCopiada=await fetch(baseurl+`/${copia.id}/pecas/${copia.pecas[0].id}/foto`);assert.deepEqual(Buffer.from(await fotoCopiada.arrayBuffer()),Buffer.from(png,'base64'))
+    const resultadoCopiado=await fetch(baseurl+`/${copia.id}/resultado/foto`);assert.deepEqual(Buffer.from(await resultadoCopiado.arrayBuffer()),Buffer.from(png,'base64'))
+    assert.equal((await req(`/${c.id}/duplicar`,'POST',{...pedidoCopia,chave_envio:crypto.randomUUID(),variacao:''})).status,409)
+    assert.equal((await req(`/${c.id}/duplicar`,'POST',{...pedidoCopia,variacao:'OUTRA'})).status,409)
+    assert.equal((await req(`/${c.id}/duplicar`,'POST',{...pedidoCopia,chave_envio:'inválida'})).status,400)
+    const alterarCopia={produto:copia.produto,variacao:copia.variacao,versao:0,resultado:'Somente na cópia',remover_foto_resultado:true,pecas:copia.pecas.map((p,i)=>({...p,medidas:i===0?'999 cm':p.medidas,remover_foto:i===0}))}
+    assert.equal((await req('/'+copia.id,'PUT',alterarCopia)).status,200)
+    const intacto=(await req('/'+c.id)).data.manual;assert.equal(intacto.versao,0);assert.equal(intacto.pecas[0].medidas,'Manga 60 cm');assert.equal(intacto.pecas[0].tem_foto,true);assert.equal(intacto.tem_foto_resultado,true)
     const resultadoFoto=await fetch(baseurl+`/${c.id}/resultado/foto`);assert.equal(resultadoFoto.status,200);assert.equal(resultadoFoto.headers.get('content-type'),'image/png');assert.deepEqual(Buffer.from(await resultadoFoto.arrayBuffer()),Buffer.from(png,'base64'))
     assert.equal((await req('','POST',conjunto)).data.manual.id,c.id)
     assert.equal((await req('','POST',{...conjunto,resultado:'Outro resultado'})).status,409)
@@ -64,6 +77,7 @@ test('manuais: cadastro, reenvio, fotos, edição concorrente e arquivo em Postg
     assert.equal((await req(`/${id}/pecas/${c.pecas[0].id}/foto`)).status,404)
     const outras=(await req('?produto=CONJUNTO%20FEMININO')).data.manuais[0]
     assert.deepEqual(outras.nomes_pecas,['BLAZER','VESTIDO']);assert.equal(outras.pecas,undefined)
+    assert.equal(outras.tem_foto_resultado,true);assert.equal(outras.foto_peca_id,c.pecas[0].id);assert.equal(outras.resultado_foto,undefined)
     const modificado={produto:c.produto,variacao:c.variacao,versao:c.versao,pecas:c.pecas.map(p=>({...p,foto:null}))}
     assert.equal((await req('/'+c.id,'PUT',{...modificado,pecas:[{...modificado.pecas[0],id:migrado[0].id},modificado.pecas[1]]})).status,400)
     assert.equal((await req('/'+c.id)).data.manual.versao,c.versao) // Reversão da alteração inválida.
@@ -72,6 +86,7 @@ test('manuais: cadastro, reenvio, fotos, edição concorrente e arquivo em Postg
     const editado=await req('/'+c.id,'PUT',modificado);assert.equal(editado.status,200)
     assert.equal(editado.data.manual.pecas[0].tem_foto,false);assert.equal(editado.data.manual.pecas[1].tem_foto,true)
     assert.equal(editado.data.manual.resultado,conjunto.resultado);assert.equal(editado.data.manual.tem_foto_resultado,true)
+    assert.equal((await req(`/${c.id}/duplicar`,'POST',{...pedidoCopia,chave_envio:crypto.randomUUID(),variacao:'DESATUALIZADA'})).status,412)
     assert.equal((await req(`/${c.id}/pecas/${c.pecas[0].id}/foto`)).status,404)
     assert.equal((await fetch(baseurl+`/${c.id}/pecas/${c.pecas[1].id}/foto`)).status,200)
     assert.equal((await req('/'+c.id,'PUT',modificado)).status,412)
@@ -83,6 +98,8 @@ test('manuais: cadastro, reenvio, fotos, edição concorrente e arquivo em Postg
     const limpar=await req('/'+c.id,'PUT',{...uma,versao:3,resultado:'',remover_foto_resultado:true})
     assert.equal(limpar.status,200);assert.equal(limpar.data.manual.resultado,'');assert.equal(limpar.data.manual.tem_foto_resultado,false);assert.equal(limpar.data.manual.pecas[0].tem_foto,true)
     assert.equal((await req(`/${c.id}/resultado/foto`)).status,404)
+    assert.equal((await req('/'+c.id,'DELETE',{versao:4})).status,200)
+    assert.equal((await req(`/${c.id}/duplicar`,'POST',{...pedidoCopia,chave_envio:crypto.randomUUID(),versao:4,variacao:'ARQUIVADA'})).status,412)
     const rls=await pool.query("SELECT relrowsecurity FROM pg_class WHERE relname='manuais_corte'");assert.equal(rls.rows[0].relrowsecurity,true)
   }finally{if(servidor)await new Promise(r=>servidor.close(r));if(pool)await pool.end();if(criado)await executar('docker',['rm','--force',nome])}
 })

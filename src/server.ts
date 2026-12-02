@@ -1,65 +1,26 @@
-import express from "express"
-import path from "path"
-
-import cortesRoutes from "./routes/cortes.routes"
-import producaoRoutes from "./routes/producao.routes"
-import itensRoutes from "./routes/itens.routes"
-import consultasRoutes from "./routes/consultas.routes"
-import historicoAdminRoutes from "./routes/historico-admin.routes"
+import db from './database-pg'
+import {configurarAmbiente} from './ambiente'
+import {carregarCredenciais, criarAutenticacao} from './services/autenticacao'
 import { prepararHistoricoAdmin } from "./services/historico-admin"
-import sankhyaRoutes from "./routes/sankhya.routes"
 import { prepararCorrespondenciasSankhya } from "./services/sankhya-preparacao"
-import nomenclaturasRoutes from "./routes/nomenclaturas.routes"
-import sankhyaNomesRoutes from "./routes/sankhya-nomes.routes"
 import { prepararNomesSankhya } from "./services/sankhya-nomes"
-import lancamentosSankhyaRoutes, { prepararLancamentosSankhya } from "./routes/sankhya-lancamentos.routes"
-import acompanhamentoSankhyaRoutes, { prepararAcompanhamentoSankhya } from "./routes/sankhya-acompanhamento.routes"
-import trabalhosRoutes from "./routes/trabalhos.routes"
+import { prepararLancamentosSankhya } from "./routes/sankhya-lancamentos.routes"
+import { prepararAcompanhamentoSankhya } from "./routes/sankhya-acompanhamento.routes"
 import { prepararTrabalhosCorte } from "./services/trabalho-corte"
-import tecidosDefeitosRoutes from "./routes/tecidos-defeitos.routes"
 import { prepararTecidosDefeitos } from "./services/tecidos-defeitos"
-import manuaisCorteRoutes from './routes/manuais-corte.routes'
 import { prepararManuaisCorte } from './services/manuais-corte'
-
-const app = express()
-
-app.use('/manuais-corte', manuaisCorteRoutes)
-app.use(express.json())
-
-app.use(
-  express.static(
-    path.join(__dirname, "public")
-  )
-)
-
-app.get("/", (req, res) => {
-  res.sendFile(
-    path.join(
-      __dirname,
-      "public",
-      "index.html"
-    )
-  )
-})
-
-app.use(cortesRoutes)
-app.use(producaoRoutes)
-app.use(itensRoutes)
-app.use(consultasRoutes)
-app.use(historicoAdminRoutes)
-app.use(sankhyaRoutes)
-app.use(sankhyaNomesRoutes)
-app.use(lancamentosSankhyaRoutes)
-app.use(acompanhamentoSankhyaRoutes)
-app.use(nomenclaturasRoutes)
-app.use(trabalhosRoutes)
-app.use(tecidosDefeitosRoutes)
-
+import {criarAplicacao} from './app'
+import {prepararSolicitacoesCorrecao} from './services/solicitacoes-correcao'
+import {prepararAvisos} from './services/avisos'
+const ambiente = configurarAmbiente().ambiente
+const auth = criarAutenticacao(db, carregarCredenciais(), ambiente)
+const app = criarAplicacao(auth)
 const PORT =
   process.env.PORT || 3000
 
-prepararHistoricoAdmin().then(prepararCorrespondenciasSankhya).then(prepararNomesSankhya).then(prepararLancamentosSankhya).then(prepararAcompanhamentoSankhya).then(prepararTrabalhosCorte).then(prepararTecidosDefeitos).then(prepararManuaisCorte).then(() => {
-  app.listen(PORT, () => {
+auth.preparar().then(prepararHistoricoAdmin).then(prepararCorrespondenciasSankhya).then(prepararNomesSankhya).then(prepararLancamentosSankhya).then(prepararAcompanhamentoSankhya).then(prepararTrabalhosCorte).then(prepararTecidosDefeitos).then(prepararManuaisCorte).then(prepararSolicitacoesCorrecao).then(prepararAvisos).then(() => {
+  app.listen(PORT, (erro?: Error) => {
+    if (erro) { console.error('Não foi possível abrir a porta do servidor.'); process.exit(1) }
     console.log(`Servidor rodando na porta ${PORT}`)
   })
 }).catch(erro => {

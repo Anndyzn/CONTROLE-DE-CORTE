@@ -165,6 +165,8 @@ function renderizarPainelMesas() {
     const situacao = !consultaConcluida ? "indisponivel" : ocupantes.length ? "ocupada" : "livre"
     const card = document.createElement("article")
     card.className = `mesa-card mesa-${situacao}`
+    const trabalhandoHoje=ocupantes.some(c=>Array.isArray(c.trabalho_hoje)&&c.trabalho_hoje.length>0)
+    if(trabalhandoHoje)card.className+=' mesa-em-trabalho'
     const cabecalho = document.createElement("div")
     cabecalho.className = "mesa-cabecalho"
     const titulo = document.createElement("h3")
@@ -172,7 +174,7 @@ function renderizarPainelMesas() {
     const status = document.createElement("span")
     status.className = "mesa-situacao"
     status.textContent = !consultaConcluida ? erroConsulta ? "Indisponível" : "Consultando"
-      : ocupantes.length ? "Ocupada" : "Livre"
+      : trabalhandoHoje ? "Em trabalho" : ocupantes.length ? "Ocupada" : "Livre"
     cabecalho.append(titulo, status)
     card.append(cabecalho)
 

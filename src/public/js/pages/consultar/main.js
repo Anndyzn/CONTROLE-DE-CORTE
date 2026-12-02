@@ -4,6 +4,7 @@ import {
   atualizarDetalhesConsulta
 } from "./filtros.js"
 import { inicializarTabelasResponsivas } from "../../core/tabelas.js"
+import { inicializarAbasDetalhesConsulta } from './abas.js'
 import { carregarBibliotecaRealtime } from '../../core/biblioteca-realtime.js'
 
 import {
@@ -163,6 +164,7 @@ async function inicializarRealtimeConsulta() {
 
 
 async function iniciarPaginaConsulta() {
+  inicializarAbasDetalhesConsulta()
   inicializarTabelasResponsivas()
   console.log(
     "🚀 Inicializando consulta de cortes"

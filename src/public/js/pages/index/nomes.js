@@ -53,7 +53,7 @@ export function inicializarSugestoesNomes() {
       if (!campo.value.trim()) { nomes = []; mostrar(); estado.textContent = "Digite para buscar nomes já cadastrados."; return }
       estado.textContent = "Buscando nomes cadastrados..."
       try {
-        const dados = await apiGet(`/admin/nomenclaturas?${new URLSearchParams({tipo, busca: campo.value.trim()})}`)
+        const dados = await apiGet(`/nomenclaturas/sugestoes?${new URLSearchParams({tipo, busca: campo.value.trim()})}`)
         if (busca !== buscaAtual) return
         nomes = dados.nomes.map(item => item.nome)
         mostrar()

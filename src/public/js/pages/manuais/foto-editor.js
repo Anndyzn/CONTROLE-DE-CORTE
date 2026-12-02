@@ -1,14 +1,5 @@
 import {prepararFotoManual} from './preparar-foto.js'
-
-function visualizarFoto(url){
-  let dialog=document.getElementById('fotoManualAmpliada')
-  if(!dialog){
-    dialog=document.createElement('dialog');dialog.id='fotoManualAmpliada';dialog.className='manual-dialog manual-foto-dialog';dialog.setAttribute('aria-label','Visualizar foto do manual')
-    const fechar=document.createElement('button');fechar.type='button';fechar.textContent='Fechar';fechar.className='btn-secondary';fechar.addEventListener('click',()=>dialog.close())
-    const img=document.createElement('img');img.alt='Foto do manual ampliada';dialog.append(fechar,img);document.body.append(dialog)
-  }
-  dialog.querySelector('img').src=url;dialog.showModal()
-}
+import {visualizarFotoManual} from './ficha.js'
 
 export function criarEditorFoto(raiz,{urlInicial='',alterar=()=>{},erro,preparar=prepararFotoManual}){
   const criar=(tag,texto,classe)=>{const e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
@@ -28,6 +19,8 @@ export function criarEditorFoto(raiz,{urlInicial='',alterar=()=>{},erro,preparar
     ver.hidden=!url;excluir.hidden=!url&&!pendente;desfazer.hidden=!foto&&!remover
     escolher.textContent=url?'Substituir foto':'Escolher foto'
     estado.textContent=pendente?'Preparando a última foto selecionada…':falha|| (remover?'A foto será excluída ao salvar o manual.':foto?(ajustada?'Nova foto pronta. Tamanho ajustado automaticamente. Salve o manual.':'Nova foto selecionada. Salve o manual para substituir.'):url?'Foto já cadastrada. Você pode visualizar, substituir ou excluir.':'Sem foto. Tire uma foto ou escolha um arquivo; fotos maiores serão ajustadas automaticamente.')
+    estado.setAttribute('data-alterada',String(!!foto||remover))
+    if(foto||remover)estado.textContent='Alteração não salva · '+estado.textContent
   }
   async function selecionar(input){
     const file=input.files[0];if(!file)return
@@ -40,7 +33,7 @@ export function criarEditorFoto(raiz,{urlInicial='',alterar=()=>{},erro,preparar
   }
   arquivo.addEventListener('change',()=>selecionar(arquivo));camera.addEventListener('change',()=>selecionar(camera))
   escolher.addEventListener('click',()=>{arquivo.value='';arquivo.click()});tirar.addEventListener('click',()=>{camera.value='';camera.click()})
-  ver.addEventListener('click',()=>{if(url)visualizarFoto(url)})
+  ver.addEventListener('click',()=>{if(url)visualizarFotoManual(url)})
   excluir.addEventListener('click',()=>{++token;pendente=false;foto=null;url='';falha='';remover=!!urlInicial;arquivo.value='';camera.value='';erro('');alterar();atualizar()})
   desfazer.addEventListener('click',()=>{++token;pendente=false;foto=null;url=urlInicial;falha='';remover=false;arquivo.value='';camera.value='';erro('');alterar();atualizar()})
   previa.addEventListener('error',()=>{if(url&&!pendente)estado.textContent='Não foi possível carregar a prévia. Use Ver foto para tentar abrir a imagem.'})

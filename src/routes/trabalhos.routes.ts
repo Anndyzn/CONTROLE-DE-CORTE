@@ -3,6 +3,13 @@ import { assumirTrabalho, listarTrabalhos, alterarTrabalho } from "../services/t
 import { numeroCorteValido } from "../utils/validacoes"
 import { ErroRegra } from "../services/corte-bloqueado"
 const router=Router()
+router.put('/cortes/:numero/trabalhos/:id/horario',async(req,res)=>{
+  if(!numeroCorteValido(req.params.numero)||!numeroCorteValido(req.params.id))return res.status(400).json({erro:'Corte ou início inválido.'})
+  const permitidos=new Set(['hora_inicio','versao','responsavel','motivo'])
+  if(!req.body||Object.keys(req.body).some(campo=>!permitidos.has(campo)))return res.status(403).json({erro:'Esta ação permite alterar somente a hora de início.'})
+  try{return res.json(await alterarTrabalho(Number(req.params.numero),Number(req.params.id),req.body,false,true))}
+  catch(e){if(e instanceof ErroRegra)return res.status(e.status).json({erro:e.message});return res.status(500).json({erro:'Não foi possível corrigir o horário. Os campos foram mantidos.'})}
+})
 for(const metodo of ["put","delete"] as const)router[metodo]("/cortes/:numero/trabalhos/:id",async(req,res)=>{
   if(!numeroCorteValido(req.params.numero)||!numeroCorteValido(req.params.id))return res.status(400).json({erro:"Corte ou início inválido."})
   try{return res.json(await alterarTrabalho(Number(req.params.numero),Number(req.params.id),req.body,metodo==="delete"))}

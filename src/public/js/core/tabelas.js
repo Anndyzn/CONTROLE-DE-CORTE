@@ -17,6 +17,7 @@ export function inicializarTabelasResponsivas(raiz = document) {
       cabecalho.setAttribute("scope", "col")
       cabecalho.setAttribute("role", "columnheader")
       if (tipos[indice]) cabecalho.classList.add(`tabela-${tipos[indice]}`)
+      if(/^aç(ão|ões)$/i.test(rotulos[indice]||''))cabecalho.classList.add('tabela-acoes')
     })
     tabela.querySelectorAll("thead, tbody").forEach(grupo => grupo.setAttribute("role", "rowgroup"))
     tabela.querySelectorAll("thead tr").forEach(linha => linha.setAttribute("role", "row"))

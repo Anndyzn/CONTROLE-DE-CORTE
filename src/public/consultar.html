@@ -63,7 +63,7 @@
       <a href="admin.html">Admin</a>
     </nav>
 
-    <div class="consulta-layout">
+    <div class="consulta-layout" id="layoutConsulta">
       <section class="section-card consulta-filtros">
         <h2>Filtros</h2>
         <p class="section-help">
@@ -187,15 +187,23 @@
         </div>
 
       </section>
-    </div>
-
     <div
       class="detalhe-corte"
       id="detalheCorte"
+      role="region"
+      aria-labelledby="tituloDetalheConsulta"
+      tabindex="-1"
       style="display: none;"
     >
-      <section class="section-card" id="dashboardCorte" style="display: none;">
-        <button id="voltarResultadosConsulta" type="button" class="btn-secondary">← Voltar aos resultados</button>
+      <div class="consulta-detalhe-cabecalho">
+        <div class="consulta-detalhe-topo"><div><h2 id="tituloDetalheConsulta">Detalhes do corte</h2><p id="contextoDetalheConsulta"></p></div><button id="voltarResultadosConsulta" type="button" class="btn-secondary">Fechar detalhes</button></div>
+        <div class="consulta-detalhe-abas" role="tablist" aria-label="Detalhes do corte">
+          <button id="abaResumoConsulta" type="button" role="tab" aria-selected="true" aria-controls="dashboardCorte">Resumo</button>
+          <button id="abaProducaoConsulta" type="button" role="tab" aria-selected="false" aria-controls="painelProducaoConsulta" tabindex="-1">Produção</button>
+          <button id="abaPisConsulta" type="button" role="tab" aria-selected="false" aria-controls="painelPisConsulta" tabindex="-1">PIs</button>
+        </div>
+      </div>
+      <section class="section-card" id="dashboardCorte" role="tabpanel" aria-labelledby="abaResumoConsulta" style="display: none;">
         <h2>Resumo do corte selecionado</h2>
         <p class="section-help">
           Indicadores automáticos calculados com base no histórico e nos itens lançados.
@@ -244,7 +252,7 @@
         </div>
       </section>
 
-      <section class="section-card">
+      <section class="section-card" id="painelProducaoConsulta" role="tabpanel" aria-labelledby="abaProducaoConsulta" hidden>
         <h2>Histórico do corte</h2>
         <p class="section-help">
           Acompanhe todos os lançamentos registrados para o corte selecionado.
@@ -270,7 +278,7 @@
         </div>
       </section>
 
-      <section class="section-card">
+      <section class="section-card" id="painelPisConsulta" role="tabpanel" aria-labelledby="abaPisConsulta" hidden>
         <h2>Itens do corte</h2>
         <p class="section-help">
           Veja os modelos, tecidos, cores, metragens e quantidades lançadas.
@@ -294,6 +302,7 @@
           </table>
         </div>
       </section>
+    </div>
     </div>
   </div>
 

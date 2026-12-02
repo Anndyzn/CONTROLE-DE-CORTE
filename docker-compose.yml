@@ -6,6 +6,8 @@ services:
       - "3000:3000"
     environment:
       - DATABASE_URL=${DATABASE_URL}
+      - AUTH_CREDENTIALS=${AUTH_CREDENTIALS}
+      - NODE_ENV=production
       - PORT=3000
     restart: unless-stopped
 

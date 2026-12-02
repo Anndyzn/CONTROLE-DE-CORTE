@@ -1,5 +1,12 @@
 const consultasEmAndamento = new Map()
 
+function conferirSessao(resposta) {
+  if (resposta.status === 401 && typeof window !== 'undefined') {
+    document.dispatchEvent(new Event('sessao-expirada'))
+  }
+  return resposta
+}
+
 function notificarAlteracao(body) {
   // Uma leitura iniciada antes da gravação não deve ser reutilizada depois dela.
   consultasEmAndamento.clear()
@@ -12,7 +19,7 @@ export async function apiGet(url) {
   let consulta = consultasEmAndamento.get(url)
   if (!consulta) {
     consulta = (async () => {
-      const resposta = await fetch(url)
+      const resposta = conferirSessao(await fetch(url))
       const dados = await resposta.json()
       if (!resposta.ok) throw new Error(dados.erro || "Erro ao buscar dados")
       return dados
@@ -44,7 +51,7 @@ export async function apiPost(
   }
 
   const resposta =
-    await fetch(url, configuracao)
+    conferirSessao(await fetch(url, configuracao))
 
   const dados =
     await resposta.json()
@@ -68,13 +75,13 @@ export async function apiPost(
 }
 
 export async function apiPut(url, body) {
-  const resposta = await fetch(url, {
+  const resposta = conferirSessao(await fetch(url, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
     },
     body: JSON.stringify(body)
-  })
+  }))
 
   const dados = await resposta.json()
 
@@ -94,7 +101,7 @@ export async function apiDelete(url, body = null) {
     configuracao.headers = { "Content-Type": "application/json" }
     configuracao.body = JSON.stringify(body)
   }
-  const resposta = await fetch(url, configuracao)
+  const resposta = conferirSessao(await fetch(url, configuracao))
 
   const dados = await resposta.json()
 

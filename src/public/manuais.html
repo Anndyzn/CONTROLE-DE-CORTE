@@ -48,5 +48,16 @@
     <div id="acoesVisualizarManual" class="manual-acoes" hidden><button id="imprimirManual" type="button">Imprimir ficha</button><button id="editarManual" type="button" class="btn-secondary">Editar</button><button id="arquivarManual" type="button" class="inicio-link inicio-link-perigo">Arquivar</button></div>
   </dialog>
   <div id="toastContainer" class="toast-container"></div>
+  <dialog id="dialogDuplicarManual" class="manual-dialog" aria-labelledby="tituloDuplicarManual">
+    <form id="formDuplicarManual">
+      <h2 id="tituloDuplicarManual">Duplicar manual</h2><p class="small-help">A cópia terá as mesmas peças, medidas, observações e fotos. Você poderá editar depois.</p>
+      <fieldset id="camposDuplicarManual" class="manual-campos">
+        <div class="form-group"><label for="produtoDuplicarManual">Produto da cópia</label><input id="produtoDuplicarManual" required maxlength="200"></div>
+        <div class="form-group"><label for="versaoDuplicarManual">Tamanho ou versão da cópia</label><input id="versaoDuplicarManual" maxlength="100" placeholder="Ex.: REAPROVEITAMENTO LATERAL"><span class="small-help">Use outro produto ou versão para identificar a nova ficha.</span></div>
+      </fieldset>
+      <p id="erroDuplicarManual" class="manual-erro" role="alert" hidden></p>
+      <div class="manual-acoes"><button id="cancelarDuplicarManual" type="button" class="btn-secondary">Cancelar</button><button id="confirmarDuplicarManual" type="submit">Criar cópia</button></div>
+    </form>
+  </dialog>
   <script type="module" src="js/pages/manuais/main.js"></script>
 </body></html>

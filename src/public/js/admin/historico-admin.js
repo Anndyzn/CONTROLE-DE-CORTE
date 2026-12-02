@@ -116,6 +116,7 @@ export function renderizarRegistroAdmin(registro) {
   card.append(cabecalho, texto("p", `Corte ${registro.numero_corte} · Responsável informado: ${registro.responsavel}`),
     texto("p", `Motivo: ${registro.motivo}`, "historico-admin-motivo"))
   if(registro.registro_id!=null)card.append(texto("p",`Registro alterado: ${registro.registro_id}`))
+  if(registro.acesso_login)card.append(texto("p",`Acesso utilizado: ${registro.acesso_login}`))
   card.append(avisosNomes([registro]))
   if (registro.acao === "EXCLUSAO_CORTE") {
     card.append(dadosRegistro(registro.antes?.corte, null),texto("p",`${registro.antes?.producao?.length??0} lançamento(s) e ${registro.antes?.itens?.length??0} PI(s) excluídos. Os dados completos estão preservados abaixo.`))

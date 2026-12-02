@@ -1,0 +1,105 @@
+/* Organização compartilhada das telas de trabalho. */
+body.app-layout { --work-gap:18px; }
+body.app-layout .container .section-card { padding:20px 22px;margin-bottom:18px;border-color:#dce5ef; }
+body.app-layout .container .section-card h2 { font-size:16px;line-height:1.45;letter-spacing:-.025em; }
+body.app-layout .container .section-help { font-size:11px;line-height:1.65; }
+body.app-layout .container :is(.small-help,.tecidos-opcional) { line-height:1.65; }
+body.app-layout :is(button,a,input,select,textarea,summary):focus-visible { outline:2px solid #3974d8;outline-offset:3px; }
+body.app-layout .container .btn-secondary { box-shadow:none; }
+body.app-layout .container :is(.table-wrap,.tecidos-tabela) { border:1px solid #dbe5f0;border-radius:9px; }
+body.app-layout .container tbody tr:hover { background:#f0f5fc; }
+body.app-layout .container :is(.table-wrap,.tecidos-tabela) td { line-height:1.55; }
+body.app-layout [role=tabpanel][hidden] { display:none!important; }
+
+/* Início: trabalho atual primeiro, histórico com menor peso. */
+body.app-layout .mesa-card.mesa-em-trabalho { border-top-color:#3978cb;background:linear-gradient(180deg,#f0f6ff,#fff 72%);box-shadow:0 3px 12px #254a7610; }
+.mesa-em-trabalho .mesa-situacao { background:#e6efff;color:#24599d; }
+.mesa-em-trabalho .mesa-ultima-producao { display:flex;flex-direction:column;gap:10px;background:transparent;border-color:#d9e4f2; }
+.mesa-em-trabalho .mesa-trabalho-hoje { order:-1;background:#e8f1ff;border-left:3px solid #4c82ca;padding:12px;margin:0; }
+.mesa-em-trabalho .mesa-trabalho-hoje strong { color:#224c7e;font-size:13px; }
+.mesa-em-trabalho .mesa-trabalho-hoje span { font-size:12px;line-height:1.65; }
+.mesa-em-trabalho .mesa-producao-dados { font-size:11px;margin:0;color:#647991; }
+.mesa-em-trabalho .mesa-producao-cabecalho { margin:0; }
+.mesa-em-trabalho .mesa-producao-titulo { font-size:10px;color:#71829a; }
+
+/* Consulta: filtros no topo e detalhes ao lado dos resultados. */
+body.app-layout #layoutConsulta { max-width:none;width:100%;margin:0;gap:18px;align-items:start; }
+body.app-layout #layoutConsulta > .section-card { margin:0; }
+#layoutConsulta .consulta-filtros { grid-column:1/-1; }
+body.app-layout .consulta-filtros .form-group { min-width:0;margin:0; }
+body.app-layout .consulta-filtros .form-grid > .form-group { grid-column:auto;grid-row:auto; }
+body.app-layout .consulta-filtros .form-grid { grid-template-columns:100px minmax(180px,1.3fr) repeat(2,minmax(135px,.8fr)) minmax(130px,.7fr) auto;gap:12px;align-items:end; }
+body.app-layout .consulta-filtros .filtro-acao { display:flex;gap:7px; }
+body.app-layout .consulta-filtros .filtro-acao button { min-width:0;height:42px;padding:0 15px; }
+body.app-layout .consulta-exportacao-ajuda { font-size:10px;line-height:1.55;color:#728198;margin:0 0 12px;max-width:670px; }
+body.app-layout .consulta-total-badge { padding:7px 10px;min-width:0; }
+body.app-layout .consulta-resultados-header { gap:12px;margin-bottom:12px;flex-wrap:wrap; }
+body.app-layout .consulta-resultados-acoes { gap:8px;flex-wrap:wrap; }
+body.app-layout .consulta-resultados .btn-exportar-excel { min-width:0;height:36px;padding:0 12px;font-size:11px; }
+body.app-layout #resultadoFiltros tr[tabindex] { cursor:pointer; }
+body.app-layout #resultadoFiltros tr[aria-current=true] { box-shadow:inset 3px 0 #3777ce;background:#edf4ff; }
+body.app-layout #detalheCorte { min-width:0;gap:14px;scroll-margin-top:16px; }
+body.app-layout #detalheCorte > .section-card { margin:0;padding:16px; }
+.consulta-detalhe-topo { display:flex;align-items:start;justify-content:space-between;gap:12px;padding:15px 16px;border:1px solid #cbdcf0;border-radius:11px;background:#edf4fd; }
+.consulta-detalhe-topo h2 { font-size:19px;margin:0 0 5px;color:#193a60; }
+.consulta-detalhe-topo p { margin:0;font-size:11px;line-height:1.65;overflow-wrap:anywhere;color:#58718e; }
+.consulta-detalhe-topo button { min-width:0;height:32px;padding:0 10px;flex-shrink:0;font-size:11px; }
+body.app-layout #detalheCorte .dashboard-grid { grid-template-columns:repeat(4,minmax(0,1fr));gap:8px; }
+body.app-layout #detalheCorte .dashboard-card { padding:11px 9px;min-height:0;border-left:0;box-shadow:none; }
+body.app-layout #detalheCorte .dashboard-label { font-size:9px;line-height:1.5; }
+body.app-layout #detalheCorte .dashboard-card strong { font-size:18px; }
+@media(min-width:1150px) {
+  #layoutConsulta.consulta-com-detalhe { grid-template-columns:minmax(370px,.85fr) minmax(0,1.15fr); }
+  #layoutConsulta.consulta-com-detalhe .consulta-resultados { position:sticky;top:16px;min-width:0; }
+  #layoutConsulta.consulta-com-detalhe #detalheCorte { max-height:calc(100vh - 34px);overflow:auto;padding-right:4px;scrollbar-gutter:stable; }
+  #layoutConsulta.consulta-com-detalhe .consulta-detalhe-topo { position:sticky;top:0;z-index:12; }
+  body.app-layout #layoutConsulta.consulta-com-detalhe .tabela-consulta table { min-width:590px; }
+  body.app-layout #detalheCorte .table-wrap { max-height:300px; }
+}
+@media(max-width:1450px) {
+  body.app-layout .consulta-filtros .form-grid { grid-template-columns:110px minmax(160px,1fr) minmax(130px,1fr); }
+}
+@media(max-width:700px) {
+  body.app-layout .container .section-card { padding:17px; }
+  body.app-layout .consulta-filtros .form-grid { grid-template-columns:1fr 1fr; }
+  body.app-layout #detalheCorte .dashboard-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* Admin: três áreas com a mesma hierarquia. */
+body.app-layout .admin-abas { display:flex;gap:6px;padding:5px;background:#e8eef6;border:1px solid #dce5ee;border-radius:11px;margin-bottom:9px; }
+body.app-layout .admin-abas [role=tab] { flex:1;max-width:240px;height:40px;border-radius:7px;font-size:12px; }
+body.app-layout .admin-abas [aria-selected=true] { background:#fff;color:#234e83;border-color:#d7e2ef;box-shadow:0 2px 6px #223e6210; }
+.admin-aba-ajuda { font-size:11px;color:#6c7f96;margin:0 2px 18px;line-height:1.7; }
+body.app-layout .admin-busca-bar { max-width:520px; }
+body.app-layout .admin-corte-selecionado { border-left:3px solid #4879b8; }
+body.app-layout .admin-section-header { gap:12px;margin-bottom:14px; }
+
+/* Tecidos: grupos por NF e seleção ao alcance da tabela. */
+body.app-layout .tecidos-tabela .tecidos-inicio-nf td { border-top:5px solid #e5edf6; }
+.tecidos-tabela .tecidos-nf-principal { background:#f1f6fc; }
+.tecidos-tabela .tecidos-nf-principal > strong { font-size:12px;color:#25476e; }
+.tecidos-tabela .tecidos-nf-principal > small { display:block;font-size:10px;color:#6b8099;line-height:1.6;padding-left:22px;white-space:normal; }
+body.app-layout .tecidos-selecao { position:sticky;top:12px;z-index:16;margin:12px 0;padding:12px 15px;background:#eaf2ff;border-color:#b9cfea;box-shadow:0 3px 8px #27486d10;flex-wrap:wrap; }
+body.app-layout .tecidos-tabela tr.tecidos-selecionado td { background:#edf4ff; }
+body.app-layout .tecidos-resumo { font-size:12px;color:#365c86; }
+@media print { #layoutConsulta.consulta-com-detalhe { display:block; }#detalheCorte { max-height:none!important;overflow:visible!important; }.consulta-detalhe-topo { position:static!important; }.tecidos-selecao,.consulta-detalhe-topo button { display:none!important; } }
+
+.consulta-detalhe-cabecalho { background:#f2f5f9;display:grid;gap:9px; }
+body.app-layout #detalheCorte .consulta-detalhe-topo { position:static; }
+.consulta-detalhe-abas { display:flex;gap:5px;padding:4px;background:#e5edf7;border-radius:9px; }
+body.app-layout .consulta-detalhe-abas [role=tab] { flex:1;min-width:0;height:34px;font-size:11px;background:transparent;color:#58718d; }
+body.app-layout .consulta-detalhe-abas [aria-selected=true] { background:#fff;color:#224d83;box-shadow:0 1px 5px #24486c12; }
+@media(min-width:1150px) { #layoutConsulta.consulta-com-detalhe .consulta-detalhe-cabecalho { position:sticky;top:0;z-index:12; } }
+@media(min-width:1000px) {
+  body.app-layout:not(.page-tecidos) .table-wrap tbody tr > :first-child:not([colspan]) { position:sticky;left:0;z-index:2;background:#f8fafd;box-shadow:2px 0 0 #d9e4f0; }
+  body.app-layout:not(.page-tecidos) .table-wrap thead tr > :first-child { left:0;z-index:5;box-shadow:2px 0 0 #2b4768; }
+  body.app-layout:not(.page-tecidos) .table-wrap tbody tr:hover > :first-child:not([colspan]) { background:#edf4ff; }
+  body.app-layout:not(.page-tecidos) .table-wrap tbody tr[aria-current=true] > :first-child { background:#e8f1ff; }
+  body.app-layout:not(.page-tecidos) .table-wrap td.tabela-acoes,body.app-layout:not(.page-tecidos) .table-wrap th.tabela-acoes { position:sticky;right:0;z-index:2;background:#fff;box-shadow:-2px 0 0 #d9e4f0; }
+  body.app-layout:not(.page-tecidos) .table-wrap thead th.tabela-acoes { z-index:5;background:#17375e; }
+}
+@media print {
+  .consulta-detalhe-cabecalho { position:static!important; }.consulta-detalhe-abas { display:none!important; }
+  body.app-layout #detalheCorte [role=tabpanel][hidden] { display:block!important; }
+  body.app-layout:not(.page-tecidos) .table-wrap :is(td,th) { position:static!important;box-shadow:none!important; }
+}

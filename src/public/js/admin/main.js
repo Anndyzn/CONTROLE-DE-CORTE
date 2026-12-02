@@ -18,6 +18,8 @@ import { inicializarTabelasResponsivas } from "../core/tabelas.js"
 import { inicializarPadronizacao } from "./padronizacao.js"
 import { inicializarAbasAdmin } from "./abas.js"
 import { inicializarAcompanhamentoSankhya } from "../core/acompanhamento-sankhya.js"
+import {inicializarSolicitacoesAdmin} from './solicitacoes.js'
+import {inicializarAvisosAdmin} from './avisos.js'
 
 
 function iniciarAdmin() {
@@ -37,6 +39,8 @@ function iniciarAdmin() {
   inicializarItensAdmin()
   inicializarHistoricoAdmin()
   inicializarPadronizacao()
+  inicializarSolicitacoesAdmin()
+  inicializarAvisosAdmin()
 
   console.log(
     "✅ Painel administrativo inicializado"

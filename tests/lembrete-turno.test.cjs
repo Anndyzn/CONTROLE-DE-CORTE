@@ -17,7 +17,8 @@ function ambiente({agora='2026-11-27T08:59:59Z',bloqueado=false,oculto=false,sim
     localStorage:{getItem:k=>{if(bloqueado)throw Error('Bloqueado');return memoria.get(k)??null},setItem:(k,v)=>{if(bloqueado)throw Error('Bloqueado');memoria.set(k,v)}},
     window:{location:{search:simulacao?`?simularLembrete=1&turno=${turno}`:''},addEventListener:(n,f)=>eventosJanela[n]=f},requestAnimationFrame:f=>f(),setInterval:f=>{intervalo=f}}
   vm.createContext(contexto)
-  vm.runInContext(fs.readFileSync('src/public/js/core/lembrete-turno.js','utf8').replace(/export function/g,'function'),contexto)
+  contexto.inicializarAvisosSistema=()=>{}
+  vm.runInContext(fs.readFileSync('src/public/js/core/lembrete-turno.js','utf8').replace(/^import[^\n]*\n/gm,'').replace(/export function/g,'function'),contexto)
   return {body,document,contexto,eventos,eventosJanela,memoria,mudar:v=>atual=v,tick:()=>intervalo()}
 }
 
@@ -34,62 +35,6 @@ test('lembretes usam Brasilia e as duas janelas somente de segunda a sexta',()=>
   assert.equal(horario(new Date('2026-11-27T01:00:00Z')).dia,'2026-11-26')
 })
 
-test('fechar o aviso das 06h nao impede o das 07h30, mesmo sem armazenamento',()=>{
-  for(const bloqueado of [false,true]){
-    const a=ambiente({agora:'2026-11-27T09:00:00Z',bloqueado})
-    a.contexto.inicializarLembreteTurno()
-    a.body.children[0].children.at(-1).children[1].events.click();a.tick()
-    assert.equal(a.body.children.length,0)
-    a.mudar('2026-11-27T10:30:00Z');a.tick()
-    assert.match(a.body.children[0].children[0].textContent,/07:30/)
-    a.body.children[0].children.at(-1).children[1].events.click();a.tick()
-    assert.equal(a.body.children.length,0)
-    if(!bloqueado){
-      assert.equal(a.memoria.get('controle-corte.lembrete-turno-dispensado'),'2026-11-27')
-      assert.equal(a.memoria.get('controle-corte.lembrete-turno-dispensado.0730'),'2026-11-27')
-    }
-  }
-})
-
-test('ao retomar as 07h30 troca o aviso antigo e a simulacao identifica o segundo turno',()=>{
-  const a=ambiente({agora:'2026-11-27T09:00:00Z'});a.contexto.inicializarLembreteTurno()
-  a.mudar('2026-11-27T10:30:00Z');a.eventosJanela.focus()
-  assert.equal(a.body.children.length,1);assert.match(a.body.children[0].children[0].textContent,/07:30/)
-  const b=ambiente({simulacao:true,turno:'0730'});b.contexto.inicializarLembreteTurno()
-  assert.match(b.body.children[0].children[0].textContent,/07:30/)
-})
-
-test('mostra sem duplicar, dispensa por dia e volta no proximo dia util',()=>{
-  const a=ambiente();a.contexto.inicializarLembreteTurno();assert.equal(a.body.children.length,0)
-  a.mudar('2026-11-27T09:00:00Z');a.tick();assert.equal(a.body.children.length,1)
-  const aviso=a.body.children[0];assert.equal(aviso.attrs.role,'status')
-  a.tick();a.contexto.inicializarLembreteTurno();assert.equal(a.body.children[0],aviso)
-  aviso.children[2].children[1].events.click();a.tick();assert.equal(a.body.children.length,0)
-  a.mudar('2026-11-30T09:00:00Z');a.tick();assert.equal(a.body.children.length,1)
-  assert.equal(a.body.children[0].children[2].children[0].href,'index.html#painelMesas')
-})
-
-test('retorno a aba mostra o lembrete e fechar em outra aba o dispensa aqui',()=>{
-  const a=ambiente({agora:'2026-11-27T09:10:00Z',oculto:true});a.contexto.inicializarLembreteTurno()
-  assert.equal(a.body.children.length,0)
-  a.document.visibilityState='visible';a.eventos.visibilitychange();assert.equal(a.body.children.length,1)
-  a.memoria.set('controle-corte.lembrete-turno-dispensado','2026-11-27')
-  a.eventosJanela.storage({key:'controle-corte.lembrete-turno-dispensado'});assert.equal(a.body.children.length,0)
-})
-
-test('sem armazenamento fecha em memoria e o aviso expira ao terminar a janela',()=>{
-  const a=ambiente({agora:'2026-11-27T09:10:00Z',bloqueado:true});a.contexto.inicializarLembreteTurno()
-  a.body.children[0].children[2].children[1].events.click();a.tick();assert.equal(a.body.children.length,0)
-  a.mudar('2026-11-30T09:00:00Z');a.tick();assert.equal(a.body.children.length,1)
-  a.mudar('2026-11-30T10:00:00Z');a.tick();assert.equal(a.body.children.length,0)
-})
-
-test('simulacao aparece fora do horario e fechar nao dispensa o lembrete real',()=>{
-  const a=ambiente({agora:'2026-11-28T15:00:00Z',simulacao:true})
-  a.memoria.set('controle-corte.lembrete-turno-dispensado','2026-11-27')
-  a.contexto.inicializarLembreteTurno();assert.equal(a.body.children.length,1)
-  assert.match(a.body.children[0].children[0].textContent,/SIMULA/)
-  a.body.children[0].children.at(-1).children[1].events.click();a.tick()
-  assert.equal(a.body.children.length,0)
-  assert.equal(a.memoria.get('controle-corte.lembrete-turno-dispensado'),'2026-11-27')
+test('inicializacao dos lembretes usa os avisos configurados no servidor',()=>{
+ const a=ambiente();let chamadas=0;a.contexto.inicializarAvisosSistema=()=>chamadas++;a.contexto.inicializarLembreteTurno();assert.equal(chamadas,1)
 })

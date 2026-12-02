@@ -62,6 +62,11 @@ function guardarConsulta() {
 export function obterCorteConsultaAtual() {
   return corteConsultaAtual
 }
+function atualizarContextoDetalhe(item){
+  const titulo=document.getElementById('tituloDetalheConsulta'),contexto=document.getElementById('contextoDetalheConsulta')
+  if(titulo)titulo.textContent=`Corte ${item.numero}`
+  if(contexto)contexto.textContent=[item.produto,item.mesa,item.status].filter(Boolean).join(' · ')
+}
 
 
 // ========================================
@@ -70,6 +75,10 @@ export function obterCorteConsultaAtual() {
 
 function limparDetalhesCorte() {
   sequenciaDetalhes++
+  document.getElementById('layoutConsulta')?.classList.remove('consulta-com-detalhe')
+  document.querySelectorAll('#resultadoFiltros tr').forEach(linha=>{
+    linha.classList.remove('consulta-linha-selecionada');linha.removeAttribute?.('aria-current')
+  })
   corteConsultaAtual =
     null
 
@@ -131,6 +140,7 @@ function destacarLinhaSelecionada(
       "#resultadoFiltros tr"
     )
     .forEach((linha) => {
+      linha.removeAttribute?.('aria-current')
       linha.classList.remove(
         "consulta-linha-selecionada"
       )
@@ -140,6 +150,7 @@ function destacarLinhaSelecionada(
   linhaSelecionada.classList.add(
     "consulta-linha-selecionada"
   )
+  linhaSelecionada.setAttribute('aria-current','true')
 }
 
 
@@ -184,6 +195,9 @@ async function abrirDetalhesCorte(
       detalheCorte.style.display =
         "grid"
     }
+    document.getElementById('layoutConsulta')?.classList.add('consulta-com-detalhe')
+    document.dispatchEvent?.(new CustomEvent('consulta-corte-aberto',{detail:item.numero}))
+    atualizarContextoDetalhe(resultadosConsulta.find(c=>String(c.numero)===String(item.numero))||item)
 
 
     setTimeout(() => {
@@ -266,6 +280,11 @@ function criarLinhaResultado(item) {
   `
 
   linha.children[1].textContent = maiusculo(item.produto ?? "-")
+  linha.tabIndex=0
+  linha.setAttribute('aria-label',`Ver corte ${item.numero} — ${item.produto ?? 'Produto não informado'}`)
+  linha.addEventListener('keydown',async evento=>{
+    if(evento.key==='Enter'||evento.key===' '){evento.preventDefault();await abrirDetalhesCorte(item,linha)}
+  })
 
   linha.addEventListener(
     "click",
@@ -285,6 +304,8 @@ function criarLinhaResultado(item) {
     linha.classList.add(
       "consulta-linha-selecionada"
     )
+    linha.setAttribute('aria-current','true')
+    atualizarContextoDetalhe(item)
   }
 
 
@@ -737,8 +758,10 @@ export function inicializarFiltros() {
   }catch { /* Ignorar memória antiga ou indisponível. */ }
   window.addEventListener("pagehide",guardarConsulta)
   document.getElementById("voltarResultadosConsulta")?.addEventListener("click",()=>{
+    const linha=document.querySelector?.('#resultadoFiltros tr[aria-current="true"]')
     limparDetalhesCorte()
     window.scrollTo({top:posicaoLista??0,behavior:"smooth"})
+    linha?.focus?.({preventScroll:true})
     posicaoLista=null
   })
   atualizarExportacao = inicializarExportacao(() => parametrosConsultaAplicada)

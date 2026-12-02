@@ -23,7 +23,7 @@ beforeEach(async()=>{
  modulo=await import(`data:text/javascript;base64,${Buffer.from('const {apiGet,apiPut,apiPost,confirmarAcao,mostrarToast}=globalThis.__codigosDeps;\n'+fonte).toString('base64')}#${++seq}`)
 })
 const mostrar=()=>modulo.mostrarCodigosCorte(dados(),catalogo,t=>copias.push(t))
-const card=()=>els.listaCodigosCorteSankhya.children[0]
+const card=()=>els.listaCodigosCorteSankhya.children[0]?.children[1]?.children[0]
 const campo=()=>card().children.find(e=>e.className==='sankhya-selecao-produtos')
 const linhas=()=>card().children.filter(e=>e.className==='sankhya-possibilidade')
 
@@ -95,4 +95,20 @@ test('mudança no PI exige consulta atualizada; resposta antiga não reaparece d
  resolver.forEach(r=>r({nomes:[],itens:[]}));await pendente
  assert.equal(els.codigosCorteSankhya.hidden,true)
  assert.equal(els.listaCodigosCorteSankhya.children.length,0)
+})
+test('agrupa a mesma cor e mantém cada PI, código e marcação independentes',async()=>{
+ estado.codigos=[6073,6069]
+ const d=dados();d.itens.push({...d.itens[0],id:2,cor:'BEGE'},{...d.itens[0],id:3,cor:' branco ',modelo:'OUTRO MODELO'})
+ await modulo.mostrarCodigosCorte(d,catalogo,t=>copias.push(t))
+ const grupos=els.listaCodigosCorteSankhya.children
+ assert.equal(grupos.length,2);assert.equal(grupos[0].children[0].children[0].textContent,'BRANCO');assert.equal(grupos[0].children[1].children.length,2)
+ assert.equal(grupos[1].children[0].children[0].textContent,'BEGE')
+ linhas()[0].children[1].eventos.click();assert.deepEqual(copias,['6073']);assert.equal(envios.length,0)
+})
+test('situação do PI só mostra lançado quando todos os produtos foram marcados',async()=>{
+ estado.codigos=[6073,6069];estado.lancados=[6073];await mostrar()
+ assert.equal(card().children[0].children[1].textContent,'Pendente')
+ const check=linhas()[1].children[2].children[0];check.checked=true;await check.eventos.change()
+ assert.equal(card().children[0].children[1].textContent,'Lançado')
+ estado.revisar=true;await mostrar();assert.equal(card().children[0].children[1].textContent,'Revisar')
 })

@@ -39,3 +39,14 @@ test('cancelamento pede justificativa e envia versão, desistência não faz gra
  await modulo.cancelarInicio(inicio)
  assert.deepEqual(chamadas[0],{url:'/cortes/929/trabalhos/12',body:{responsavel:'ANDY',motivo:'Início duplicado',versao:2}})
 })
+
+test('equipe corrige somente a hora, sem enviar data, operador ou turno',async()=>{
+ document.documentElement={dataset:{perfil:'equipe'}}
+ const resultado=modulo.editarInicio(inicio)
+ assert.equal(el.corrigirOperador.disabled,true);assert.equal(el.corrigirTurno.disabled,true);assert.equal(el.corrigirData.disabled,true)
+ el.corrigirHora.value='07:30';el.corrigirResponsavel.value='ANA'
+ // Mesmo manipulado no navegador, o editor da equipe não envia estes campos.
+ el.corrigirOperador.value='OUTRO';el.corrigirData.value='2020-01-01';el.corrigirTurno.value='2º TURNO'
+ await el.formCorrigirInicio.onsubmit({preventDefault(){}});await resultado
+ assert.deepEqual(chamadas[0],{url:'/cortes/929/trabalhos/12/horario',body:{hora_inicio:'07:30',versao:2,responsavel:'ANA',motivo:'Data ou horário incorreto'}})
+})

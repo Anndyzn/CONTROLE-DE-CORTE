@@ -6,10 +6,12 @@ import { executarAlteracaoProducao } from "../services/alteracao-producao"
 import { ErroMesaOcupada } from "../services/mesa-disponivel"
 import { conferirDuplicidadeProducao, ErroProducaoSemelhante } from "../services/duplicidade-producao"
 import { conferirInicioReal } from "../services/trabalho-corte"
+import {contextoAcesso} from '../services/contexto-acesso'
 
 const router = Router()
 
 router.post("/producao", async (req, res) => {
+  if(contextoAcesso.getStore()?.perfil==='equipe'&&req.body?.corrigir_inicio===true)return res.status(403).json({erro:'Use Corrigir horário de início antes de salvar a produção. A data e os demais dados são mantidos.'})
   const erroValidacao = validarProducao(req.body ?? {})
   if (erroValidacao) return res.status(400).json({ erro: erroValidacao })
   if (!numeroCorteValido(req.body.numero_corte)) {

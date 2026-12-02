@@ -27,6 +27,20 @@ beforeEach(async()=>{
   modulo=await import(`data:text/javascript;base64,${Buffer.from(`const {${nomes}}=globalThis.__consultaDeps;\n`+codigo).toString('base64')}#${++sequencia}`)
   modulo.inicializarFiltros()
 })
+test('painel lateral mantém resultados e filtros ao abrir e fechar um corte pelo teclado',async t=>{
+  const classes=new Set()
+  elementos.layoutConsulta=elemento();elementos.layoutConsulta.classList={add:c=>classes.add(c),remove:c=>classes.delete(c)}
+  for(const id of ['tituloDetalheConsulta','contextoDetalheConsulta','voltarResultadosConsulta'])elementos[id]=elemento()
+  modulo.inicializarFiltros();t.mock.method(globalThis,'setTimeout',fn=>{fn();return 1})
+  elementos.filtroProduto.value='MANTA';consultar=async()=>[{numero:944,produto:'MANTA',mesa:'MESA 2',status:'EM PRODUÇÃO'}]
+  await modulo.carregarResultadosConsulta()
+  const linha=elementos.resultadoFiltros.children[0]
+  await linha.eventos.keydown({key:'Enter',preventDefault(){}})
+  assert.ok(classes.has('consulta-com-detalhe'));assert.equal(elementos.detalheCorte.style.display,'grid')
+  assert.equal(elementos.tituloDetalheConsulta.textContent,'Corte 944');assert.equal(elementos.contextoDetalheConsulta.textContent,'MANTA · MESA 2 · EM PRODUÇÃO')
+  assert.equal(elementos.resultadoFiltros.children[0],linha);assert.equal(elementos.filtroProduto.value,'MANTA')
+  elementos.voltarResultadosConsulta.eventos.click();assert.ok(!classes.has('consulta-com-detalhe'));assert.equal(elementos.detalheCorte.style.display,'none');assert.equal(elementos.resultadoFiltros.children[0],linha)
+})
 
 test('exporta a busca aplicada e não apenas as 20 linhas ou os filtros ainda não buscados',async()=>{
   elementos.filtroDataInicial.value='2026-10-14'

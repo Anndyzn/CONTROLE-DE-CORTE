@@ -93,7 +93,10 @@
       <button id="abaCorrecoesAdmin" type="button" role="tab" aria-controls="painelCorrecoesAdmin" aria-selected="true">Correções</button>
       <button id="abaNomesAdmin" type="button" role="tab" aria-controls="painelNomesAdmin" aria-selected="false" tabindex="-1">Nomenclaturas</button>
       <button id="abaHistoricoAdmin" type="button" role="tab" aria-controls="painelHistoricoAdmin" aria-selected="false" tabindex="-1">Histórico</button>
+      <button id="abaPedidosAdmin" type="button" role="tab" aria-controls="painelPedidosAdmin" aria-selected="false" tabindex="-1">Pedidos</button>
+      <button id="abaAvisosAdmin" type="button" role="tab" aria-controls="painelAvisosAdmin" aria-selected="false" tabindex="-1">Avisos</button>
     </div>
+    <p id="ajudaAbaAdmin" class="admin-aba-ajuda" role="status">Busque um corte para corrigir produto, produção ou PIs.</p>
     <div id="painelCorrecoesAdmin" role="tabpanel" aria-labelledby="abaCorrecoesAdmin">
     <section class="section-card admin-busca">
 
@@ -734,6 +737,55 @@
     </section>
   </details>
 
+    </div>
+    <div id="painelAvisosAdmin" role="tabpanel" aria-labelledby="abaAvisosAdmin" hidden>
+      <div class="avisos-admin-grid">
+        <section class="section-card">
+          <h2>Lembretes de turno</h2><p class="section-help">Edite a frase e os horários. A configuração vale para todos os computadores.</p>
+          <form id="formConfigAvisos">
+            <fieldset id="camposConfigAvisos" class="avisos-campos">
+              <label class="aviso-opcao"><input id="ativarAvisosAdmin" type="checkbox"> Ativar lembretes de turno</label>
+              <div class="form-group"><label for="tituloAvisosAdmin">Frase do aviso</label><textarea id="tituloAvisosAdmin" minlength="3" maxlength="250" rows="3" required></textarea></div>
+              <div class="form-group"><label for="descricaoAvisosAdmin">Complemento (opcional)</label><textarea id="descricaoAvisosAdmin" maxlength="500" rows="2"></textarea></div>
+              <div class="form-group"><label for="diasAvisosAdmin">Repetir</label><select id="diasAvisosAdmin"><option value="uteis">Segunda a sexta</option><option value="todos">Todos os dias</option></select></div>
+              <div class="form-group"><span class="aviso-rotulo">Horários de Brasília</span><div id="horariosAvisosAdmin" class="avisos-horarios"></div><button id="adicionarHorarioAviso" type="button" class="inicio-link">+ Adicionar horário</button></div>
+              <label class="aviso-opcao"><input id="somAvisosAdmin" type="checkbox"> Som de notificação nos avisos</label>
+            </fieldset>
+            <div class="avisos-form-acoes"><button id="salvarAvisosAdmin" type="submit" disabled>Salvar lembretes</button><button id="recarregarConfigAvisos" type="button" class="btn-secondary">Recarregar</button></div>
+            <p id="estadoConfigAvisos" role="status"></p>
+          </form>
+          <button id="testarSomAvisos" type="button" class="btn-secondary">Testar som neste PC</button><p id="estadoSomAvisos" class="small-help" role="status"></p>
+          <p class="small-help">O navegador pode pedir uma interação antes de tocar áudio. Cada computador pode ativar o som no próprio aviso.</p>
+        </section>
+        <section class="section-card">
+          <h2>Enviar um aviso</h2><p class="section-help">Avise a equipe fora dos horários de turno. A mensagem aparece com o sistema aberto.</p>
+          <form id="formEnviarAviso">
+            <fieldset id="camposEnviarAviso" class="avisos-campos">
+              <div class="form-group"><label for="tituloEnvioAviso">Título</label><input id="tituloEnvioAviso" minlength="3" maxlength="250" required placeholder="Ex.: Atenção, equipe"></div>
+              <div class="form-group"><label for="mensagemEnvioAviso">Mensagem</label><textarea id="mensagemEnvioAviso" minlength="3" maxlength="1000" required rows="4" placeholder="Escreva o que a equipe precisa saber."></textarea></div>
+              <div class="avisos-envio-opcoes">
+                <div class="form-group"><label for="modoEnvioAviso">Quando</label><select id="modoEnvioAviso"><option value="agora">Enviar agora</option><option value="agendar">Agendar</option></select></div>
+                <div class="form-group"><label for="duracaoEnvioAviso">Disponível por</label><select id="duracaoEnvioAviso"><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60" selected>1 hora</option><option value="120">2 horas</option></select></div>
+              </div>
+              <div id="grupoAgendamentoAviso" class="form-group" hidden><label for="dataEnvioAviso">Data e hora em Brasília</label><input id="dataEnvioAviso" type="datetime-local"></div>
+            </fieldset>
+            <button id="enviarAvisoAdmin" type="submit">Enviar / agendar aviso</button><p id="estadoEnvioAviso" role="status"></p>
+          </form>
+          <details class="avisos-historico"><summary>Últimos avisos avulsos</summary><button id="atualizarHistoricoAvisos" type="button" class="inicio-link">Atualizar lista</button><div id="listaAvisosAdmin"></div></details>
+        </section>
+      </div>
+    </div>
+    <div id="painelPedidosAdmin" role="tabpanel" aria-labelledby="abaPedidosAdmin" hidden>
+      <section class="section-card">
+        <h2>Solicitações de correção</h2>
+        <p class="section-help">Abra o corte para fazer a correção. Depois, responda e conclua o pedido.</p>
+        <form id="formPedidosAdmin">
+          <div class="form-group"><label for="statusPedidosAdmin">Situação</label><select id="statusPedidosAdmin"><option value="PENDENTE">Pendentes</option><option value="ATENDIDA">Atendidas</option><option value="TODAS">Todas</option></select></div>
+          <div class="form-group"><label for="numeroPedidosAdmin">Corte (opcional)</label><input id="numeroPedidosAdmin" type="number" min="1" step="1" placeholder="Todos"></div>
+          <button type="submit" class="btn-secondary">Atualizar pedidos</button>
+        </form>
+        <p id="estadoPedidosAdmin" role="status"></p><div id="listaPedidosAdmin"></div>
+      </section>
     </div>
     <div id="painelHistoricoAdmin" role="tabpanel" aria-labelledby="abaHistoricoAdmin" hidden>
   <section class="section-card historico-admin-painel" aria-labelledby="tituloHistoricoAdmin">

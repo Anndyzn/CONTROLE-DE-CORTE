@@ -1,6 +1,45 @@
 export const urlFotoManual = (m,p=null) => `/manuais-corte/${encodeURIComponent(m.id)}${p?.id?'/pecas/'+encodeURIComponent(p.id):''}/foto?v=${encodeURIComponent(m.versao)}`
 export const urlFotoResultadoManual = m => `/manuais-corte/${encodeURIComponent(m.id)}/resultado/foto?v=${encodeURIComponent(m.versao)}`
 export const pecasDoManual = m => m.pecas?.length?m.pecas:[m]
+export function visualizarFotoManual(url,descricao='Foto do manual'){
+  let dialog=document.getElementById('fotoManualAmpliada')
+  if(!dialog){
+    const criar=(tag,texto,classe)=>{const e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
+    dialog=criar('dialog','','manual-dialog manual-foto-dialog');dialog.id='fotoManualAmpliada';dialog.setAttribute('aria-label','Visualizar foto do manual')
+    const barra=criar('div','','visualizador-barra'),titulo=criar('strong','Foto do manual'),fechar=criar('button','Fechar','btn-secondary');fechar.type='button';barra.append(titulo,fechar)
+    const controles=criar('div','','visualizador-controles'),menos=criar('button','−','btn-secondary'),mais=criar('button','+','btn-secondary'),girar=criar('button','Girar 90°','btn-secondary'),ajustar=criar('button','Ajustar à tela','btn-secondary'),escala=criar('span','100%')
+    menos.setAttribute('aria-label','Diminuir zoom');mais.setAttribute('aria-label','Aumentar zoom');escala.setAttribute('role','status')
+    for(const b of [menos,mais,girar,ajustar])b.type='button'
+    controles.append(menos,escala,mais,girar,ajustar)
+    const aviso=criar('p','Carregando foto…','small-help'),palco=criar('div','','visualizador-palco'),moldura=criar('div','','visualizador-moldura'),img=criar('img','','visualizador-imagem')
+    palco.tabIndex=0;palco.setAttribute('aria-label','Foto ampliada. Use as barras de rolagem para navegar.');moldura.append(img);palco.append(moldura)
+    dialog.append(barra,controles,aviso,palco);document.body.append(dialog)
+    let zoom=1,angulo=0,pronta=false
+    function atualizar(){
+      for(const b of [menos,mais,girar,ajustar])b.disabled=!pronta
+      if(!pronta)return
+      menos.disabled=zoom<=0.5;mais.disabled=zoom>=4;escala.textContent=`${Math.round(zoom*100)}% · ${angulo}°`
+      const girada=angulo%180!==0,w=img.naturalWidth,h=img.naturalHeight
+      const base=Math.min(1,Math.max(1,(palco.clientWidth||900)-28)/(girada?h:w),Math.max(1,(palco.clientHeight||600)-28)/(girada?w:h))
+      const largura=w*base*zoom,altura=h*base*zoom
+      moldura.style.width=`${girada?altura:largura}px`;moldura.style.height=`${girada?largura:altura}px`
+      img.style.width=`${largura}px`;img.style.height=`${altura}px`;img.style.transform=`translate(-50%,-50%) rotate(${angulo}deg)`
+    }
+    function ampliar(delta){zoom=Math.max(.5,Math.min(4,zoom+delta));atualizar()}
+    menos.addEventListener('click',()=>ampliar(-.25));mais.addEventListener('click',()=>ampliar(.25))
+    girar.addEventListener('click',()=>{angulo=(angulo+90)%360;atualizar()});ajustar.addEventListener('click',()=>{zoom=1;angulo=0;atualizar();palco.scrollTop=0;palco.scrollLeft=0})
+    palco.addEventListener('wheel',e=>{if(e.ctrlKey&&pronta){e.preventDefault();ampliar(e.deltaY<0?.25:-.25)}},{passive:false})
+    fechar.addEventListener('click',()=>dialog.close())
+    img.addEventListener('load',()=>{pronta=true;img.hidden=false;aviso.textContent='Zoom e rotação são apenas para visualizar; a foto cadastrada permanece igual.';atualizar()})
+    img.addEventListener('error',()=>{pronta=false;img.hidden=true;aviso.textContent='Não foi possível carregar a foto. Feche e tente abrir novamente.';atualizar()})
+    window.addEventListener?.('resize',()=>{if(dialog.open)atualizar()})
+    dialog._abrirFoto=(src,alt)=>{
+      zoom=1;angulo=0;pronta=false;img.hidden=true;titulo.textContent=alt;img.alt=alt;aviso.textContent='Carregando foto…';escala.textContent='100%'
+      atualizar();if(!dialog.open)dialog.showModal();palco.scrollTop=0;palco.scrollLeft=0;img.src=src
+    }
+  }
+  dialog._abrirFoto(url,descricao)
+}
 export function renderizarFichaManual(raiz, m) {
   raiz.replaceChildren()
   const criar = (tag, texto, pai, classe) => { const e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;pai.append(e);return e }
@@ -9,7 +48,7 @@ export function renderizarFichaManual(raiz, m) {
     const s=criar('section','',bloco,'manual-secao')
     const img=criar('img','',s,'manual-foto');img.alt=alt;img.src=url
     const ampliar=criar('button','Ampliar foto',s,'btn-secondary');ampliar.type='button';ampliar.setAttribute('aria-expanded','false')
-    ampliar.addEventListener('click',()=>{const grande=img.classList.toggle('ampliada');ampliar.textContent=grande?'Reduzir foto':'Ampliar foto';ampliar.setAttribute('aria-expanded',String(grande))})
+    ampliar.addEventListener('click',()=>visualizarFotoManual(url,alt))
     img.addEventListener('error',()=>{img.hidden=true;ampliar.hidden=true;criar('p','Não foi possível carregar a foto. Reabra a ficha para tentar novamente.',s,'manual-erro')},{once:true})
   }
   for(const [i,p] of pecasDoManual(m).entries()){

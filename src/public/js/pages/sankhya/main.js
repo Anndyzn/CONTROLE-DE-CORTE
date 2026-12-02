@@ -54,7 +54,7 @@ async function buscar(numero) {
     mostrarToast(erro.message, "erro")
   } finally { ocupado = false; if (tentar) { tentar.disabled = false; tentar.hidden = Boolean(dados) } }
 }
-inicializarNomenclaturasSankhya(catalogo, () => { atualizarProdutos().catch(erro=>mostrarToast(erro.message,"erro")) })
+if (document.documentElement?.dataset?.perfil !== 'equipe') inicializarNomenclaturasSankhya(catalogo, () => { atualizarProdutos().catch(erro=>mostrarToast(erro.message,"erro")) })
 const numeroInicial = new URLSearchParams(window.location?.search ?? "").get("corte")
 el('tentarCorteSankhya')?.addEventListener('click', () => buscar(numeroInicial))
 if (numeroInicial && /^[1-9]\d{0,9}$/.test(numeroInicial) && Number(numeroInicial)<=2147483647) {

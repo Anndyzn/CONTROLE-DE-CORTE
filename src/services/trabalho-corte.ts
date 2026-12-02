@@ -43,18 +43,22 @@ export async function listarTrabalhos(numero:number){
   return r.rows
 }
 
-export async function alterarTrabalho(numero:number,id:number,dados:any,cancelar=false){
+export async function alterarTrabalho(numero:number,id:number,dados:any,cancelar=false,somenteHorario=false){
   const justificativa=validarJustificativa(dados)
   if(!Number.isInteger(dados?.versao)||dados.versao<0)throw new ErroRegra(400,"Atualize o início antes de alterar.")
-  if(!cancelar&&["operador","turno"].some(c=>typeof dados[c]!=="string"||!dados[c].trim()||dados[c].trim().length>200))throw new ErroRegra(400,"Informe operador e turno válidos.")
+  if(!cancelar&&!somenteHorario&&["operador","turno"].some(c=>typeof dados[c]!=="string"||!dados[c].trim()||dados[c].trim().length>200))throw new ErroRegra(400,"Informe operador e turno válidos.")
   return executarNoCorte(numero,async(client,corte)=>{
     const ultima=await client.query("SELECT status FROM producao WHERE numero_corte=$1 ORDER BY id DESC LIMIT 1",[numero])
     if(Number(corte.itens_finalizados)===1||ultima.rows[0]?.status==="FINALIZADO")throw new ErroRegra(409,"A produção deste corte já foi finalizada.")
     const anterior=(await client.query("SELECT * FROM trabalhos_corte WHERE numero_corte=$1 AND id=$2 FOR UPDATE",[numero,id])).rows[0]
     if(!anterior)throw new ErroRegra(404,"Início não encontrado neste corte.")
     if(anterior.status!=="EM_TRABALHO"||anterior.versao!==dados.versao)throw new ErroRegra(412,"Este início foi alterado, cancelado ou concluído. Atualize o corte antes de continuar.")
+    const dia= somenteHorario ? (await client.query("SELECT TO_CHAR(data_trabalho,'YYYY-MM-DD') AS data FROM trabalhos_corte WHERE id=$1",[id])).rows[0].data : null
     const depois=cancelar
       ?(await client.query("UPDATE trabalhos_corte SET status='CANCELADO',versao=versao+1 WHERE id=$1 RETURNING *",[id])).rows[0]
+      :somenteHorario
+      ?(await client.query('UPDATE trabalhos_corte SET inicio_real_em=$1,versao=versao+1 WHERE id=$2 RETURNING *',
+        [await conferirInicioReal(client,{data:dia,hora_inicio:dados.hora_inicio}),id])).rows[0]
       :(await client.query(`UPDATE trabalhos_corte SET operador=$1,turno=$2,inicio_real_em=$3,
         data_trabalho=$4::date,versao=versao+1 WHERE id=$5 RETURNING *`,
         [normalizar(dados.operador),normalizar(dados.turno),await conferirInicioReal(client,dados),dados.data,id])).rows[0]

@@ -12,8 +12,13 @@ export async function cancelarInicio(t){
 
 export async function editarInicio(t){
   if(document.querySelector("dialog[open]"))return false
+  const equipe=document.documentElement?.dataset?.perfil==='equipe'
   const dialog=campo("dialogCorrigirInicio"),form=campo("formCorrigirInicio"),operador=campo("corrigirOperador"),turno=campo("corrigirTurno")
   form.reset()
+  for(const id of ['corrigirOperador','corrigirOutro','corrigirTurno','corrigirData'])campo(id).disabled=equipe
+  const titulo=campo('corrigirInicioTitulo');if(titulo)titulo.textContent=equipe?'Corrigir horário de início':'Corrigir início de trabalho'
+  for(const opcao of campo('corrigirMotivoTipo').options || [])if(['Operador incorreto','Turno incorreto'].includes(opcao.value)){opcao.hidden=equipe;opcao.disabled=equipe}
+  if(equipe)campo('corrigirMotivoTipo').value='Data ou horário incorreto'
   operador.replaceChildren(...[...campo("operador").options].map(o=>o.cloneNode(true)))
   turno.replaceChildren(...[...campo("turno").options].map(o=>o.cloneNode(true)))
   const conhecido=[...operador.options].some(o=>o.value===t.operador)
@@ -31,19 +36,18 @@ export async function editarInicio(t){
     campo("fecharCorrigirInicio").onclick=()=>{if(!enviando)dialog.close()}
     form.onsubmit=async e=>{
       e.preventDefault();if(enviando||!form.reportValidity())return
-      const body={operador:operador.value==="OUTRO"?campo("corrigirOutro").value:operador.value,turno:turno.value,
-        data:campo("corrigirData").value,hora_inicio:campo("corrigirHora").value,versao:t.versao??0,
+      const body={...(!equipe?{operador:operador.value==="OUTRO"?campo("corrigirOutro").value:operador.value,turno:turno.value,data:campo("corrigirData").value}:{}),hora_inicio:campo("corrigirHora").value,versao:t.versao??0,
         responsavel:campo("corrigirResponsavel").value.trim(),
         motivo:campo("corrigirMotivoTipo").value==="OUTRO"?campo("corrigirMotivoOutro").value.trim():campo("corrigirMotivoTipo").value}
       enviando=true;campo("salvarCorrigirInicio").disabled=true
       try{
-        resultado=await apiPut(`/cortes/${t.numero_corte}/trabalhos/${t.id}`,body)
+        resultado=await apiPut(`/cortes/${t.numero_corte}/trabalhos/${t.id}${equipe?'/horario':''}`,body)
         try{localStorage.setItem("controle-corte:responsavel-admin",body.responsavel)}catch{}
         dialog.close()
       }catch(erro){mostrarToast(erro.message,"erro","Correção não salva")}
       finally{enviando=false;campo("salvarCorrigirInicio").disabled=false}
     }
     dialog.onclose=()=>resolve(resultado)
-    dialog.showModal();operador.focus()
+    dialog.showModal();(equipe?campo('corrigirHora'):operador).focus()
   })
 }

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Dimepor</title><link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/components/acesso.css">
+  <script type="module" src="/js/core/login.js"></script>
+</head>
+<body class="page-login">
+  <main class="login-cartao">
+    <img src="/img/logo.png" width="72" height="72" alt="Dimepor">
+    <span class="system-tag">CONTROLE DE CORTE</span>
+    <h1>Bem-vindo</h1><p>Entre para acompanhar a produção.</p>
+    <form id="formLogin">
+      <label for="usuarioLogin">Usuário</label>
+      <input id="usuarioLogin" name="username" autocomplete="username" required maxlength="100" placeholder="equipe, admin ou teste" autocapitalize="none" spellcheck="false">
+      <label for="senhaLogin">Senha</label>
+      <div class="login-senha"><input id="senhaLogin" name="password" type="password" autocomplete="current-password" required maxlength="200"><button id="mostrarSenhaLogin" type="button" class="btn-secondary" aria-pressed="false">Mostrar</button></div>
+      <p id="erroLogin" role="alert" hidden></p>
+      <button id="entrarLogin" type="submit">Entrar</button>
+    </form>
+    <button id="abrirPrimeiroAcesso" type="button" class="btn-secondary">Primeiro acesso da equipe</button>
+    <form id="formPrimeiroAcesso" hidden>
+      <h2>Criar senha da equipe</h2>
+      <p>Use o código recebido do administrador. A senha que você criar será compartilhada pela equipe nos próximos acessos.</p>
+      <label for="codigoAtivacaoEquipe">Código de ativação</label>
+      <input id="codigoAtivacaoEquipe" type="password" required maxlength="200" autocomplete="off">
+      <label for="novaSenhaEquipe">Nova senha compartilhada</label>
+      <input id="novaSenhaEquipe" type="password" required minlength="6" maxlength="200" autocomplete="new-password" placeholder="Pelo menos 6 caracteres">
+      <label for="confirmarSenhaEquipe">Repita a nova senha</label>
+      <input id="confirmarSenhaEquipe" type="password" required minlength="6" maxlength="200" autocomplete="new-password">
+      <p id="erroPrimeiroAcesso" role="alert" hidden></p>
+      <button id="salvarPrimeiroAcesso" type="submit">Criar senha</button>
+      <button id="voltarLogin" type="button" class="btn-secondary">Voltar para entrar</button>
+    </form>
+    <p id="estadoPrimeiroAcesso" role="status" hidden></p>
+    <small>Precisa de acesso? Fale com o administrador.</small>
+  </main>
+</body>
+</html>

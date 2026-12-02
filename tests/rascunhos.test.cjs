@@ -23,6 +23,26 @@ test('o rascunho permanece disponível em uma nova sessão e separa os grupos e 
   assert.equal(recuperado['844'].grupos.novo.campos.produtoNovo, 'VESTIDO')
 })
 
+test('contas e ambientes mantêm rascunhos separados e a equipe recupera os anteriores ao login', () => {
+  armazenamento.removeItem = chave => dados.delete(chave)
+  new Rascunhos(armazenamento).salvar('843',false,'item',{modeloItem:'LEGADO'},null)
+  const anterior = global.document
+  try {
+    global.document = {documentElement:{dataset:{login:'admin',ambiente:'producao'}}}
+    assert.deepEqual(new Rascunhos(armazenamento).ler(),{})
+    new Rascunhos(armazenamento).salvar('844',true,'novo',{produtoNovo:'ADMIN'},null)
+    global.document.documentElement.dataset.login='equipe'
+    const equipe=new Rascunhos(armazenamento)
+    assert.equal(equipe.ler()['843'].grupos.item.campos.modeloItem,'LEGADO')
+    assert.equal(equipe.ler()['844'],undefined)
+    assert.equal(dados.has('controle-corte:rascunhos:v1'),false)
+    global.document.documentElement.dataset={login:'teste',ambiente:'teste'}
+    assert.deepEqual(new Rascunhos(armazenamento).ler(),{})
+    global.document.documentElement.dataset={login:'equipe',ambiente:'producao'}
+    assert.equal(new Rascunhos(armazenamento).ler()['843'].grupos.item.campos.modeloItem,'LEGADO')
+  } finally {if(anterior===undefined)delete global.document;else global.document=anterior}
+})
+
 test('concluir um envio remove somente o grupo enviado, mantendo os outros rascunhos', () => {
   const atual = new Rascunhos(armazenamento)
   atual.salvar('843', false, 'producao', {turno:'1º TURNO'}, '10')

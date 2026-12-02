@@ -32,8 +32,17 @@ export async function mostrarCodigosCorte(dados,catalogo,copiar){
     }
     return
   }
+  const grupos=new Map()
   for(const item of dados.itens){
-    const card=texto("article","");card.className="sankhya-codigo-item";lista.append(card)
+    const cor=String(item.cor??'').trim().replace(/\s+/g,' ').toUpperCase()||'SEM COR INFORMADA'
+    if(!grupos.has(cor)){
+      const grupo=texto('section','');grupo.className='sankhya-cor-grupo'
+      const topo=texto('div','');topo.className='sankhya-cor-topo';topo.append(texto('h3',cor))
+      const quantidade=dados.itens.filter(i=>(String(i.cor??'').trim().replace(/\s+/g,' ').toUpperCase()||'SEM COR INFORMADA')===cor).length
+      topo.append(texto('span',`${quantidade} PI(s)`))
+      const conteudo=texto('div','');conteudo.className='sankhya-cor-itens';grupo.append(topo,conteudo);lista.append(grupo);grupos.set(cor,conteudo)
+    }
+    const card=texto("article","");card.className="sankhya-codigo-item";grupos.get(cor).append(card)
     const estado=estados.status==="fulfilled"?estados.value.itens?.find(i=>i.id===item.id):null
     const origem=[item.modelo,item.cor,item.tecido,String(item.quantidade_pecas),String(item.metragem_usada)]
     if(estado && JSON.stringify(origem)!==JSON.stringify(estado.origem)){
@@ -60,7 +69,12 @@ export async function mostrarCodigosCorte(dados,catalogo,copiar){
     }
     function renderizar(){
       card.setAttribute("aria-busy",String(ocupado))
-      card.replaceChildren(texto("h3",`${item.modelo} · ${item.cor}`))
+      const cabecalho=texto('div','');cabecalho.className='sankhya-item-cabecalho'
+      const titulo=texto('div','');titulo.append(texto('h4',item.modelo),texto('p',`${item.tecido||'Tecido não informado'} · ${Number(item.quantidade_pecas).toLocaleString('pt-BR')} peça(s)`))
+      const completo=!!estado&&!estado.revisar&&codigos.length>0&&codigos.every(c=>lancados.includes(c))
+      const etiqueta=texto('span',!estado?'Conferir':estado.revisar?'Revisar':!codigos.length?'Sem vínculo':completo?'Lançado':'Pendente')
+      etiqueta.className=`sankhya-item-situacao ${completo?'situacao-ok':'situacao-pendente'}`
+      cabecalho.append(titulo,etiqueta);card.replaceChildren(cabecalho)
       if(mensagemSalvamento){
         const feedback=texto("p",mensagemSalvamento);feedback.className=falhaSalvamento?"salvamento-feedback salvamento-erro":"salvamento-feedback";feedback.setAttribute("role","status");card.append(feedback)
       }
@@ -104,11 +118,14 @@ export async function mostrarCodigosCorte(dados,catalogo,copiar){
         const p=catalogo.produtos.find(p=>p.codigo_produto===codigo)
         if(!p){card.append(texto("p",`Código ${codigo} fora do catálogo. Revise a vinculação.`));continue}
         const linha=texto("div","");linha.className="sankhya-possibilidade"
+        const descricao=texto('span','');descricao.className='sankhya-produto-descricao'
+        const codigoVisivel=texto('strong',String(codigo));codigoVisivel.className='sankhya-produto-codigo'
+        descricao.append(codigoVisivel,texto('span',p.produto))
         const botao=texto("button",`Copiar código ${codigo}`);botao.type="button";botao.addEventListener("click",()=>copiar(String(codigo)))
         const label=texto("label",""),check=texto("input","");check.type="checkbox";check.checked=lancados.includes(codigo);check.disabled=ocupado||!estado
         label.className="sankhya-lancado";label.append(check,texto("span",check.checked?"✓ Lançado no Sankhya":"Lançado no Sankhya"))
         check.addEventListener("change",()=>salvar(codigos,check.checked?[...lancados,codigo]:lancados.filter(c=>c!==codigo)))
-        linha.append(texto("span",`${codigo} — ${p.produto}`),botao,label);card.append(linha)
+        linha.append(descricao,botao,label);card.append(linha)
       }
     }
     renderizar()

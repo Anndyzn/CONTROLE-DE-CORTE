@@ -1,0 +1,76 @@
+html[data-perfil="equipe"] a[href*="admin.html"],
+html[data-perfil="equipe"] #painelNomesSankhya,
+html[data-perfil="equipe"] #editarVinculosCorteSankhya,
+html[data-perfil="equipe"] .btn-editar-item,
+html[data-perfil="equipe"] .btn-excluir-item,
+html[data-perfil="equipe"] .manual-card-menu,
+html[data-perfil="equipe"] #novoManual,
+html[data-perfil="equipe"] #editarManual,
+html[data-perfil="equipe"] #arquivarManual,
+html[data-perfil="equipe"] #cancelarInicioPendente,
+html[data-perfil="equipe"] #cancelarInicioConfirmado,
+html[data-perfil="equipe"] #dialogCorrigirInicio .form-group:has(#corrigirOperador),
+html[data-perfil="equipe"] #dialogCorrigirInicio .form-group:has(#corrigirTurno) {display:none !important}
+html[data-perfil="equipe"] .acoes-item::after {content:"Correções no Admin";font-size:11px;color:#667b93}
+.sidebar-rodape {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sidebar-rodape strong {flex:1}
+.sidebar-rodape [role="status"] {flex-basis:100%;font-size:11px}
+.sidebar-rodape .acesso-sair {min-width:0;padding:6px 12px;font-size:12px;min-height:32px;background:#edf3fc;color:#193b63;box-shadow:none}
+.menu-recolhido .sidebar-rodape strong {display:none}
+.acesso-ambiente-teste {background:#fff6db;border:1px solid #e8be54;color:#684500;border-radius:10px;padding:10px 16px;margin-bottom:14px;font-weight:700;font-size:13px}
+.acesso-sessao-expirada {position:fixed;z-index:99999;top:12px;left:50%;transform:translateX(-50%);padding:14px 20px;border:1px solid #e8be54;border-radius:12px;background:#fff6db;color:#684500;box-shadow:0 8px 30px #17365725;max-width:90vw}
+.acesso-sessao-expirada a {font-weight:700;text-decoration:underline}
+.page-login {min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#dce8fa,transparent 65%),#f1f5fa}
+.login-cartao {width:min(100%,420px);padding:36px;background:white;border:1px solid #dce5f1;border-radius:20px;box-shadow:0 20px 60px #14304e14}
+.login-cartao>img {display:block;object-fit:contain;margin-bottom:18px}
+.login-cartao h1 {font-size:28px;margin:8px 0;color:#173657}
+.login-cartao p,.login-cartao small {color:#5c7089;font-size:13px}
+.login-cartao form {display:grid;gap:10px;margin:26px 0 20px}
+.login-cartao form[hidden] {display:none}
+.login-cartao h2 {font-size:20px;margin:0}
+.login-cartao #abrirPrimeiroAcesso {width:100%;margin:0 0 18px;box-shadow:none}
+.login-cartao label {font-size:13px;font-weight:600}
+.login-cartao input {width:100%;min-width:0;min-height:44px}
+.login-senha {display:flex;gap:8px;align-items:center}
+.login-senha button {min-width:76px;padding:10px;box-shadow:none}
+#erroLogin {color:#a02727;background:#fff0f0;border-radius:8px;padding:10px}
+#erroPrimeiroAcesso {color:#a02727;background:#fff0f0;border-radius:8px;padding:10px}
+#estadoPrimeiroAcesso {padding:12px;background:#edf6ff;border-radius:8px}
+.login-cartao #entrarLogin {margin-top:10px;width:100%}
+.correcao-dialog {width:min(92vw,600px);max-height:88vh;overflow:auto;border:1px solid #dce5f1;border-radius:16px;padding:24px;color:#173657}
+.correcao-dialog::backdrop {background:#10274466;backdrop-filter:blur(3px)}
+.correcao-topo {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.correcao-topo h2 {margin:0;font-size:20px}
+.correcao-dialog form,.correcao-pedido form {display:grid;gap:10px;margin:16px 0}
+.correcao-dialog form[hidden] {display:none}
+.correcao-dialog label,.correcao-pedido label {font-size:13px;font-weight:600}
+.correcao-dialog input,.correcao-dialog textarea,.correcao-pedido textarea {width:100%;box-sizing:border-box}
+.correcao-pedido {padding:14px;border:1px solid #dce5f1;border-radius:12px;margin:10px 0;background:#fbfdff;overflow-wrap:anywhere}
+.correcao-pedido p {white-space:pre-wrap;font-size:13px;margin:8px 0}
+.correcao-pedido small {color:#667b93}
+.correcao-pedido details {margin-top:12px}
+#formPedidosAdmin {display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.consulta-detalhe-topo {flex-wrap:wrap}
+.avisos-admin-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.avisos-admin-grid .section-card {min-width:0}
+.avisos-campos {display:grid;gap:14px;border:0;padding:0;margin:18px 0;min-width:0}
+.avisos-campos .form-group {margin:0;min-width:0}
+.avisos-campos input:not([type="checkbox"]),.avisos-campos textarea,.avisos-campos select {width:100%;min-width:0;box-sizing:border-box}
+.aviso-opcao {display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+.aviso-opcao input {width:17px;height:17px;flex:none}
+.aviso-rotulo {font-size:13px;font-weight:600}
+.avisos-horarios {display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.aviso-horario {display:flex;align-items:center;gap:6px;padding:6px 9px;background:#f3f7fc;border:1px solid #dce5f1;border-radius:10px}
+.aviso-horario input {max-width:130px;min-width:100px}
+.aviso-horario button {min-width:0;font-size:11px}
+.avisos-envio-opcoes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.avisos-form-acoes {display:flex;gap:10px;flex-wrap:wrap}
+.aviso-admin-registro {padding:12px;border:1px solid #dce5f1;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
+.aviso-admin-registro p {white-space:pre-wrap;font-size:13px}
+.aviso-admin-registro span,.aviso-admin-registro small {font-size:11px;color:#667b93}
+.avisos-historico {margin-top:20px}
+.lembrete-turno {max-height:70vh;overflow:auto;overflow-wrap:anywhere}
+.lembrete-turno>p {white-space:pre-wrap}
+.lembrete-turno-acoes {flex-wrap:wrap}
+@media(max-width:1150px){.avisos-admin-grid{grid-template-columns:minmax(0,1fr)}}
+@media print {.sidebar-rodape,.acesso-ambiente-teste{display:none !important}}

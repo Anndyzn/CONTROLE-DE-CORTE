@@ -4,6 +4,8 @@
   "description": "Controle de cortes, produção por turno e apoio ao lançamento manual no Sankhya",
   "main": "dist/server.js",
   "scripts": {
+    "auth:setup": "npm run build && node scripts/configurar-acessos.cjs",
+    "teste:iniciar": "npm run build && node scripts/iniciar-teste.cjs",
     "dev": "ts-node src/server.ts",
     "copy-public": "node -e \"require('fs').cpSync('src/public','dist/public',{recursive:true})\"",
     "build": "tsc && npm run copy-public",
@@ -13,6 +15,7 @@
     "test:padronizacao": "npm run build && node --test tests/integracao-padronizacao.cjs",
     "test:tecidos": "npm run build && node --test tests/integracao-tecidos.cjs",
     "test:manuais": "npm run build && node --test tests/integracao-manuais.cjs",
+    "test:acesso": "npm run build && node --test tests/integracao-acesso.cjs",
     "backup:create": "node scripts/backup.cjs create",
     "backup:verify": "node scripts/backup.cjs verify",
     "backup:daily": "node scripts/backup.cjs daily",

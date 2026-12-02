@@ -62,9 +62,10 @@ export async function atualizarVinculosPIs(numero, itens, linhas, {aindaAtual = 
         for (const destino of destinos) lista.append(texto("li", `${destino.codigo_produto} — ${destino.produto}${destino.controle !== undefined ? ` · ${destino.controle || "Sem controle"}` : ""}`))
         expansivel.append(lista); detalhes.append(expansivel)
       } else {
-        estado.textContent = "Falta vincular ao Sankhya"
+        const equipe = document.documentElement?.dataset?.perfil === 'equipe'
+        estado.textContent = equipe ? "Aguardando vínculo do administrador" : "Falta vincular ao Sankhya"
         estado.className = "pi-vinculo-pendente"
-        link.textContent = "Vincular produtos ↗"
+        link.textContent = equipe ? "Consultar códigos ↗" : "Vincular produtos ↗"
       }
     }
     resumo.textContent = `${vinculados} de ${itens.length} PI(s) com correspondência cadastrada. O vínculo não informa se a OP já foi lançada no ERP.`

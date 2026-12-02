@@ -41,6 +41,7 @@ test('trabalho de hoje não substitui a data da última produção',()=>{
  const texto=elementos.painelMesas.textContent
  assert.match(texto,/Em trabalho hoje/);assert.match(texto,/ANA.*08:10/)
  assert.match(texto,/17\/11\/2026/);assert.match(texto,/MATHEUS/)
+ assert.match(elementos.painelMesas.children[0].className,/mesa-em-trabalho/)
 })
 
 test('início de ontem sinaliza produção pendente sem afirmar que há trabalho hoje',()=>{
@@ -48,6 +49,7 @@ test('início de ontem sinaliza produção pendente sem afirmar que há trabalho
  assert.match(elementos.painelMesas.textContent,/Produção ainda não lançada/)
  assert.match(elementos.painelMesas.textContent,/ANA.*ontem às 08:10/)
  assert.doesNotMatch(elementos.painelMesas.textContent,/Em trabalho hoje/)
+ assert.doesNotMatch(elementos.painelMesas.children[0].className,/mesa-em-trabalho/)
 })
 
 test('esconde Assumir enquanto há início pendente e mantém acesso ao lançamento',()=>{

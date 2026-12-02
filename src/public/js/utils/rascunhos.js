@@ -2,10 +2,19 @@ const CHAVE = "controle-corte:rascunhos:v1"
 const grupos = ["novo", "producao", "item"]
 
 export class Rascunhos {
-  constructor(armazenamento) { this.armazenamento = armazenamento }
+  constructor(armazenamento) {
+    this.armazenamento = armazenamento
+    const acesso = typeof document === 'undefined' ? null : document.documentElement?.dataset
+    this.chave = acesso?.login ? `${CHAVE}:${acesso.ambiente}:${acesso.login}` : CHAVE
+    // Os rascunhos anteriores ao login pertencem ao uso compartilhado da equipe.
+    if (acesso?.login === 'equipe' && acesso.ambiente === 'producao' && !armazenamento.getItem(this.chave)) {
+      const legado = armazenamento.getItem(CHAVE)
+      if (legado) {armazenamento.setItem(this.chave, legado);armazenamento.removeItem(CHAVE)}
+    }
+  }
 
   ler() {
-    const bruto = this.armazenamento.getItem(CHAVE)
+    const bruto = this.armazenamento.getItem(this.chave)
     if (!bruto) return {}
     const dados = JSON.parse(bruto)
     if (dados.versao !== 1 || !dados.cortes || typeof dados.cortes !== "object" || Array.isArray(dados.cortes)) {
@@ -19,7 +28,7 @@ export class Rascunhos {
   }
 
   gravar(cortes) {
-    this.armazenamento.setItem(CHAVE, JSON.stringify({versao:1, cortes}))
+    this.armazenamento.setItem(this.chave, JSON.stringify({versao:1, cortes}))
   }
 
   salvar(numero, novo, grupo, campos, base) {
