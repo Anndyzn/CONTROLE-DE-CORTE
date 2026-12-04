@@ -745,8 +745,8 @@
           <form id="formConfigAvisos">
             <fieldset id="camposConfigAvisos" class="avisos-campos">
               <label class="aviso-opcao"><input id="ativarAvisosAdmin" type="checkbox"> Ativar lembretes de turno</label>
-              <div class="form-group"><label for="tituloAvisosAdmin">Frase do aviso</label><textarea id="tituloAvisosAdmin" minlength="3" maxlength="250" rows="3" required></textarea></div>
-              <div class="form-group"><label for="descricaoAvisosAdmin">Complemento (opcional)</label><textarea id="descricaoAvisosAdmin" maxlength="500" rows="2"></textarea></div>
+              <div class="form-group"><label for="tituloAvisosAdmin">Frase do aviso</label><textarea id="tituloAvisosAdmin" minlength="3" maxlength="5000" rows="4" required aria-describedby="limiteFraseAviso"></textarea><small id="limiteFraseAviso" class="small-help">At? 5.000 caracteres.</small></div>
+              <div class="form-group"><label for="descricaoAvisosAdmin">Complemento (opcional)</label><textarea id="descricaoAvisosAdmin" maxlength="5000" rows="3" aria-describedby="limiteComplementoAviso"></textarea><small id="limiteComplementoAviso" class="small-help">At? 5.000 caracteres.</small></div>
               <div class="form-group"><label for="diasAvisosAdmin">Repetir</label><select id="diasAvisosAdmin"><option value="uteis">Segunda a sexta</option><option value="todos">Todos os dias</option></select></div>
               <div class="form-group"><span class="aviso-rotulo">Horários de Brasília</span><div id="horariosAvisosAdmin" class="avisos-horarios"></div><button id="adicionarHorarioAviso" type="button" class="inicio-link">+ Adicionar horário</button></div>
               <label class="aviso-opcao"><input id="somAvisosAdmin" type="checkbox"> Som de notificação nos avisos</label>
@@ -762,7 +762,7 @@
           <form id="formEnviarAviso">
             <fieldset id="camposEnviarAviso" class="avisos-campos">
               <div class="form-group"><label for="tituloEnvioAviso">Título</label><input id="tituloEnvioAviso" minlength="3" maxlength="250" required placeholder="Ex.: Atenção, equipe"></div>
-              <div class="form-group"><label for="mensagemEnvioAviso">Mensagem</label><textarea id="mensagemEnvioAviso" minlength="3" maxlength="1000" required rows="4" placeholder="Escreva o que a equipe precisa saber."></textarea></div>
+              <div class="form-group"><label for="mensagemEnvioAviso">Mensagem</label><textarea id="mensagemEnvioAviso" minlength="3" maxlength="5000" required rows="6" aria-describedby="limiteMensagemAviso" placeholder="Escreva o que a equipe precisa saber."></textarea><small id="limiteMensagemAviso" class="small-help">At? 5.000 caracteres.</small></div>
               <div class="avisos-envio-opcoes">
                 <div class="form-group"><label for="modoEnvioAviso">Quando</label><select id="modoEnvioAviso"><option value="agora">Enviar agora</option><option value="agendar">Agendar</option></select></div>
                 <div class="form-group"><label for="duracaoEnvioAviso">Disponível por</label><select id="duracaoEnvioAviso"><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60" selected>1 hora</option><option value="120">2 horas</option></select></div>

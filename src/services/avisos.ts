@@ -20,7 +20,7 @@ export function validarConfiguracaoAvisos(d: any) {
   if(!Array.isArray(d.horarios)||d.horarios.length>10||d.horarios.some((h:unknown)=>typeof h!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(h)))throw new ErroRegra(400,'Informe até 10 horários válidos, como 06:00 e 07:30.')
   const horarios=[...new Set<string>(d.horarios)].sort()
   if(horarios.length!==d.horarios.length||(d.ativo&&!horarios.length))throw new ErroRegra(400,'Informe pelo menos um horário para ativar e não repita horários.')
-  return {ativo:d.ativo,som:d.som,dias_uteis:d.dias_uteis,versao:d.versao,horarios,titulo:texto(d.titulo,'a frase do aviso',3,250),descricao:texto(d.descricao??'','o complemento',0,500)}
+  return {ativo:d.ativo,som:d.som,dias_uteis:d.dias_uteis,versao:d.versao,horarios,titulo:texto(d.titulo,'a frase do aviso',3,5000),descricao:texto(d.descricao??'','o complemento',0,5000)}
 }
 export function validarAvisoAvulso(d: any) {
   if(typeof d?.chave_envio!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(d.chave_envio))throw new ErroRegra(400,'Reabra o formulário e tente novamente.')
@@ -30,7 +30,7 @@ export function validarAvisoAvulso(d: any) {
     agendamento=texto(d.agendamento,'a data e hora do agendamento',16,16)
     if(!/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(agendamento)||!Number.isFinite(Date.parse(agendamento+':00Z'))||new Date(agendamento+':00Z').toISOString().slice(0,16)!==agendamento)throw new ErroRegra(400,'Informe uma data e hora válidas para o aviso.')
   }
-  return {chave_envio:d.chave_envio.toLowerCase(),titulo:texto(d.titulo,'o título',3,250),mensagem:texto(d.mensagem,'a mensagem',3,1000),duracao:d.duracao as number,agendamento}
+  return {chave_envio:d.chave_envio.toLowerCase(),titulo:texto(d.titulo,'o título',3,250),mensagem:texto(d.mensagem,'a mensagem',3,5000),duracao:d.duracao as number,agendamento}
 }
 export async function prepararAvisos() {
   const c=await db.connect()
@@ -38,17 +38,19 @@ export async function prepararAvisos() {
     await c.query('BEGIN');await c.query('SELECT pg_advisory_xact_lock(1129271892,107)')
     await c.query(`CREATE TABLE IF NOT EXISTS avisos_config (
       id INTEGER PRIMARY KEY CHECK(id=1),ativo BOOLEAN NOT NULL DEFAULT TRUE,
-      titulo VARCHAR(250) NOT NULL,descricao VARCHAR(500) NOT NULL DEFAULT '',
+      titulo VARCHAR(5000) NOT NULL,descricao VARCHAR(5000) NOT NULL DEFAULT '',
       horarios TEXT[] NOT NULL DEFAULT ARRAY['06:00','07:30'],dias_uteis BOOLEAN NOT NULL DEFAULT TRUE,
       som BOOLEAN NOT NULL DEFAULT TRUE,versao INTEGER NOT NULL DEFAULT 0,
       atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),atualizado_por TEXT)`)
     await c.query(`INSERT INTO avisos_config(id,titulo,descricao) VALUES(1,$1,$2) ON CONFLICT DO NOTHING`,[tituloInicialAvisos,descricaoInicial])
     await c.query(`CREATE TABLE IF NOT EXISTS avisos_avulsos (
       id BIGSERIAL PRIMARY KEY,chave_envio UUID NOT NULL UNIQUE,assinatura TEXT NOT NULL,
-      titulo VARCHAR(250) NOT NULL,mensagem VARCHAR(1000) NOT NULL,
+      titulo VARCHAR(250) NOT NULL,mensagem VARCHAR(5000) NOT NULL,
       inicio_em TIMESTAMPTZ NOT NULL,fim_em TIMESTAMPTZ NOT NULL,
       criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),criado_por TEXT NOT NULL,
       cancelado_em TIMESTAMPTZ,cancelado_por TEXT)`)
+    await c.query('ALTER TABLE avisos_config ALTER COLUMN titulo TYPE VARCHAR(5000), ALTER COLUMN descricao TYPE VARCHAR(5000)')
+    await c.query('ALTER TABLE avisos_avulsos ALTER COLUMN mensagem TYPE VARCHAR(5000)')
     await c.query('CREATE INDEX IF NOT EXISTS avisos_avulsos_ativos_idx ON avisos_avulsos(inicio_em,fim_em) WHERE cancelado_em IS NULL')
     await c.query('ALTER TABLE avisos_config ENABLE ROW LEVEL SECURITY');await c.query('ALTER TABLE avisos_avulsos ENABLE ROW LEVEL SECURITY')
     await c.query('COMMIT')
