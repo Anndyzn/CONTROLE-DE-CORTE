@@ -1,6 +1,6 @@
 import {urlFotoManual} from './ficha.js'
 import {confirmarAcao} from '../../core/confirmacao.js'
-import {criarEditorFoto} from './foto-editor.js'
+import {criarEditorFotos} from './foto-editor.js'
 
 export function criarEditorPecas(raiz,{alterar,erro}){
   let pecas=[],contador=0
@@ -29,8 +29,8 @@ export function criarEditorPecas(raiz,{alterar,erro}){
     p.medidas=campo('textarea','Medidas e margens',d.medidas||'',{required:true,maxLength:6000,rows:4,placeholder:'Largura: ___ cm; comprimento: ___ cm\nMargem de corte: ___ cm'}).input
     p.orientacoes=campo('textarea','Orientações e cuidados (opcional)',d.orientacoes||'',{maxLength:6000,rows:2,placeholder:'Sentido do tecido, montagem e outros cuidados.'}).input
     const grupoFoto=criar('div',p.raiz,'','form-group')
-    criar('span',grupoFoto,'Foto do risco (opcional)','manual-foto-rotulo')
-    p.fotoEditor=criarEditorFoto(grupoFoto,{urlInicial:d.tem_foto?urlFotoManual(manual,d):'',alterar,erro})
+    criar('span',grupoFoto,'Fotos do risco (opcional)','manual-foto-rotulo')
+    p.fotoEditor=criarEditorFotos(grupoFoto,{legendasIniciais:d.foto_legendas,urlsIniciais:[1,2,3].map(n=>(d.fotos_posicoes??(d.tem_foto?[1]:[])).includes(n)?urlFotoManual(manual,d,n):''),alterar,erro})
     p.remover.addEventListener('click',async()=>{
       if(pecas.length===1)return
       if(!await confirmarAcao(`Remover ${p.nome.value.trim()||'esta peça'} desta ficha? A remoção será aplicada ao salvar.`,{titulo:'Remover peça',confirmar:'Remover',perigosa:true}))return

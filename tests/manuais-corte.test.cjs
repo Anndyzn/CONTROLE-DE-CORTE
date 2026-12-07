@@ -38,3 +38,21 @@ test('manual: resultado geral é opcional e valida texto e foto sem alterar as p
   assert.equal(m.resultado,'1 blazer + 1 vestido\nMesma cor.');assert.equal(m.pecas.length,2)
   for(const d of [{resultado:'a'.repeat(6001)},{resultado:42},{resultado:null},{remover_foto_resultado:'sim'},{foto_resultado:{tipo:'image/svg+xml',base64:'PHN2Zy8+'}},{remover_foto_resultado:true,foto_resultado:{}}])assert.throws(()=>validarManual({...base,...d}),e=>e.status===400)
 })
+
+test('manual valida cada foto extra e sua exclusao independente',()=>{
+  const foto={tipo:'image/png',base64:'iVBORw0KGgo='},base={produto:'CONJUNTO',medidas:'60 cm',foto,foto_2:foto,foto_3:foto,foto_resultado:foto,foto_resultado_2:foto,foto_resultado_3:foto}
+  const m=validarManual(base);assert.equal(m.pecas[0].fotosExtras.length,2);assert.equal(m.fotosResultadoExtras.length,2)
+  for(const dados of [{foto_2:{tipo:'image/svg+xml',base64:'PHN2Zy8+'}},{remover_foto_3:true},{remover_foto_resultado_2:true},{remover_foto_2:'sim'},{foto_4:foto},{foto_resultado_4:foto}])assert.throws(()=>validarManual({...base,...dados}),e=>e.status===400)
+  assert.equal(validarManual({...base,foto_2:null,remover_foto_2:true}).pecas[0].fotosExtras[0].remover,true)
+})
+
+test('legendas sao opcionais, preservam texto literal e tem limite por foto',()=>{
+  const base={produto:'MANTA',medidas:'60 cm'},legendas=['  Frente  ','<b>Verso</b>','a'.repeat(200)]
+  const m=validarManual({...base,foto_legendas:legendas,foto_resultado_legendas:legendas})
+  assert.deepEqual(m.pecas[0].legendas,['Frente','<b>Verso</b>','a'.repeat(200)]);assert.deepEqual(m.legendasResultado,m.pecas[0].legendas)
+  assert.equal(validarManual(base).legendasResultado,undefined)
+  for(const invalida of [null,'texto',[],['uma'],['','','',''],['a'.repeat(201),'',''],['',3,'']]){
+    assert.throws(()=>validarManual({...base,foto_legendas:invalida}),e=>e.status===400)
+    assert.throws(()=>validarManual({...base,foto_resultado_legendas:invalida}),e=>e.status===400)
+  }
+})

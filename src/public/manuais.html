@@ -24,7 +24,7 @@
             <div class="form-group"><label for="produtoManual">Produto</label><input id="produtoManual" required maxlength="200" list="nomesProdutosManual" autocomplete="off" placeholder="Use o mesmo nome do corte"><datalist id="nomesProdutosManual"></datalist><span class="small-help">Digite para sugerir os nomes já usados no sistema.</span></div>
             <div class="form-group"><label for="variacaoManual">Tamanho ou versão <span class="small-help">opcional</span></label><input id="variacaoManual" maxlength="100" placeholder="Ex.: modelo do risco"><span class="small-help">Deixe vazio se o produto tiver apenas uma versão.</span></div>
           </div>
-          <div class="manual-pecas-topo"><h3>Peças deste produto</h3><p class="small-help">Ex.: no CONJUNTO FEMININO, adicione Blazer e Vestido. Cada peça tem suas medidas e foto.</p></div>
+          <div class="manual-pecas-topo"><h3>Peças deste produto</h3><p class="small-help">Ex.: no CONJUNTO FEMININO, adicione Blazer e Vestido. Cada peça tem suas medidas e até 3 fotos.</p></div>
           <div id="pecasManual" class="manual-pecas-editor"></div>
           <button id="adicionarPecaManual" type="button" class="btn-secondary">+ Adicionar peça</button>
           <section class="manual-resultado-editor" aria-labelledby="tituloResultadoManual">
@@ -32,7 +32,7 @@
             <p class="small-help">Mostre como o corte completo deve ficar e registre os cuidados que valem para todas as peças.</p>
             <div class="manual-grade">
               <div class="form-group"><label for="resultadoManual">Resultado esperado e observações gerais</label><textarea id="resultadoManual" rows="4" maxlength="6000" placeholder="Ex.: o conjunto deve conter 1 blazer e 1 vestido, na mesma cor. Confira as medidas das duas peças antes de liberar."></textarea></div>
-              <div class="form-group"><span class="manual-foto-rotulo">Foto do corte completo</span><div id="fotoResultadoManualEditor"></div></div>
+              <div class="form-group"><span class="manual-foto-rotulo">Fotos do corte completo (até 3)</span><div id="fotoResultadoManualEditor"></div></div>
             </div>
           </section>
         </fieldset>

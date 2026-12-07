@@ -100,6 +100,29 @@ test('manuais: cadastro, reenvio, fotos, edição concorrente e arquivo em Postg
     assert.equal((await req(`/${c.id}/resultado/foto`)).status,404)
     assert.equal((await req('/'+c.id,'DELETE',{versao:4})).status,200)
     assert.equal((await req(`/${c.id}/duplicar`,'POST',{...pedidoCopia,chave_envio:crypto.randomUUID(),versao:4,variacao:'ARQUIVADA'})).status,412)
+    // Todas as imagens sao testadas apenas neste banco descartavel.
+    const imagem={tipo:'image/png',base64:png},galeria={chave_envio:crypto.randomUUID(),produto:'MANUAL TRES FOTOS',foto_resultado_legendas:['Resultado completo','Detalhe final','Conferencia'],foto_resultado:imagem,foto_resultado_2:imagem,foto_resultado_3:imagem,pecas:[{nome:'PECA',medidas:'60 cm',foto_legendas:['Frente','Verso','Detalhe da manga'],foto:imagem,foto_2:imagem,foto_3:imagem}]}
+    const criada=await req('','POST',galeria);assert.equal(criada.status,201)
+    const g=criada.data.manual;assert.deepEqual(g.foto_resultado_legendas,galeria.foto_resultado_legendas);assert.deepEqual(g.pecas[0].foto_legendas,galeria.pecas[0].foto_legendas);assert.deepEqual(g.fotos_resultado_posicoes,[1,2,3]);assert.deepEqual(g.pecas[0].fotos_posicoes,[1,2,3])
+    assert.equal((await req('','POST',galeria)).data.manual.id,g.id)
+    assert.equal((await req('','POST',{...galeria,foto_resultado_2:null})).status,409)
+    assert.equal((await req('','POST',{...galeria,pecas:[{...galeria.pecas[0],foto_3:null}]})).status,409)
+    for(const n of [1,2,3])for(const caminho of [`/${g.id}/resultado/foto?posicao=${n}`,`/${g.id}/pecas/${g.pecas[0].id}/foto?posicao=${n}`]){
+      const r=await fetch(baseurl+caminho);assert.equal(r.status,200);assert.deepEqual(Buffer.from(await r.arrayBuffer()),Buffer.from(png,'base64'))
+    }
+    assert.equal((await req(`/${g.id}/resultado/foto?posicao=4`)).status,400)
+    assert.equal((await req(`/${g.id}/pecas/${migrado[0].id}/foto?posicao=2`)).status,404)
+    const duplicada=await req(`/${g.id}/duplicar`,'POST',{produto:g.produto,variacao:'COPIA',versao:0,chave_envio:crypto.randomUUID()});assert.equal(duplicada.status,201)
+    assert.deepEqual(duplicada.data.manual.pecas[0].foto_legendas,['Frente','Verso','Detalhe da manga']);assert.deepEqual(duplicada.data.manual.foto_resultado_legendas,galeria.foto_resultado_legendas);assert.deepEqual(duplicada.data.manual.pecas[0].fotos_posicoes,[1,2,3]);assert.deepEqual(duplicada.data.manual.fotos_resultado_posicoes,[1,2,3])
+    const edit=await req(`/${g.id}`,'PUT',{produto:g.produto,versao:0,remover_foto_resultado_2:true,pecas:[{...g.pecas[0],remover_foto:true,remover_foto_2:true}]});assert.equal(edit.status,200)
+    assert.deepEqual(edit.data.manual.pecas[0].foto_legendas,['','','Detalhe da manga']);assert.deepEqual(edit.data.manual.foto_resultado_legendas,['Resultado completo','','Conferencia']);assert.deepEqual(edit.data.manual.pecas[0].fotos_posicoes,[3]);assert.deepEqual(edit.data.manual.fotos_resultado_posicoes,[1,3])
+    assert.equal((await req(`/${g.id}/pecas/${g.pecas[0].id}/foto?posicao=2`)).status,404)
+    assert.equal((await fetch(baseurl+`/${g.id}/pecas/${g.pecas[0].id}/foto`)).status,200)
+    await prepararManuaisCorte();const preservada=(await req(`/${g.id}`)).data.manual;assert.deepEqual(preservada.pecas[0].fotos_posicoes,[3])
+    const listaGaleria=(await req('?produto=MANUAL%20TRES%20FOTOS')).data.manuais.find(m=>m.id===g.id);assert.equal(listaGaleria.foto_peca_posicao,3);assert.equal(JSON.stringify(listaGaleria).includes(png),false)
+    const reposta=await req(`/${g.id}`,'PUT',{produto:g.produto,versao:1,foto_resultado_2:imagem,pecas:[{...preservada.pecas[0],foto_2:imagem}]});assert.equal(reposta.status,200);assert.deepEqual(reposta.data.manual.pecas[0].fotos_posicoes,[2,3])
+    const somenteLegenda=await req(`/${g.id}`,'PUT',{produto:g.produto,versao:2,foto_resultado_legendas:['Resultado revisado','','Conferencia'],pecas:[{...reposta.data.manual.pecas[0],foto_legendas:['','Verso revisado','Detalhe da manga']}]});assert.equal(somenteLegenda.status,200);assert.deepEqual(somenteLegenda.data.manual.pecas[0].fotos_posicoes,[2,3]);assert.equal(somenteLegenda.data.manual.pecas[0].foto_legendas[1],'Verso revisado')
+    const origemCopia=(await req(`/${duplicada.data.manual.id}`)).data.manual;assert.deepEqual(origemCopia.pecas[0].fotos_posicoes,[1,2,3])
     const rls=await pool.query("SELECT relrowsecurity FROM pg_class WHERE relname='manuais_corte'");assert.equal(rls.rows[0].relrowsecurity,true)
   }finally{if(servidor)await new Promise(r=>servidor.close(r));if(pool)await pool.end();if(criado)await executar('docker',['rm','--force',nome])}
 })

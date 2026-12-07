@@ -16,9 +16,9 @@ beforeEach(async()=>{
   globalThis.__fotoEditorDeps={prepararFotoManual:async()=>{throw new Error('Imagem inválida')}}
   const sourceFoto=fs.readFileSync('src/public/js/pages/manuais/foto-editor.js','utf8').replace(/^import[^\n]*\n/gm,'')
   fotoEditor=await import(`data:text/javascript;base64,${Buffer.from('const {prepararFotoManual}=globalThis.__fotoEditorDeps;\n'+sourceFoto).toString('base64')}#${++seq}`)
-  globalThis.__pecasDeps={urlFotoManual:ficha.urlFotoManual,confirmarAcao:async()=>confirmar,criarEditorFoto:fotoEditor.criarEditorFoto}
+  globalThis.__pecasDeps={urlFotoManual:ficha.urlFotoManual,confirmarAcao:async()=>confirmar,criarEditorFotos:fotoEditor.criarEditorFotos}
   const source=fs.readFileSync('src/public/js/pages/manuais/pecas-editor.js','utf8').replace(/^import[^\n]*\n/gm,'')
-  const m=await import(`data:text/javascript;base64,${Buffer.from('const {urlFotoManual,confirmarAcao,criarEditorFoto}=globalThis.__pecasDeps;\n'+source).toString('base64')}#${++seq}`)
+  const m=await import(`data:text/javascript;base64,${Buffer.from('const {urlFotoManual,confirmarAcao,criarEditorFotos}=globalThis.__pecasDeps;\n'+source).toString('base64')}#${++seq}`)
   editor=m.criarEditorPecas(raiz,{alterar(){},erro:m=>erros.push(m)})
 })
 test('editor inicia simples; adicionar peça identifica componentes e mantém medidas preenchidas',()=>{
@@ -63,14 +63,14 @@ test('resultado aparece abaixo das peças na consulta e na impressão, com sua p
 })
 test('editor do resultado preserva a foto existente e permite removê-la sem mexer nas peças',async()=>{
   for(const id of ['fotoResultadoManualEditor','resultadoManual'])controles[id]=elemento()
-  globalThis.__resultadoDeps={urlFotoResultadoManual:ficha.urlFotoResultadoManual,criarEditorFoto:fotoEditor.criarEditorFoto}
+  globalThis.__resultadoDeps={urlFotoResultadoManual:ficha.urlFotoResultadoManual,criarEditorFotos:fotoEditor.criarEditorFotos}
   const source=fs.readFileSync('src/public/js/pages/manuais/resultado-editor.js','utf8').replace(/^import[^\n]*\n/gm,'')
-  const modulo=await import(`data:text/javascript;base64,${Buffer.from('const {urlFotoResultadoManual,criarEditorFoto}=globalThis.__resultadoDeps;\n'+source).toString('base64')}#${++seq}`)
+  const modulo=await import(`data:text/javascript;base64,${Buffer.from('const {urlFotoResultadoManual,criarEditorFotos}=globalThis.__resultadoDeps;\n'+source).toString('base64')}#${++seq}`)
   const resultado=modulo.criarEditorResultado({erro:m=>erros.push(m)})
-  resultado.carregar({id:4,versao:3,resultado:'Conferir a cor.',tem_foto_resultado:true})
-  assert.equal(resultado.dados().resultado,'Conferir a cor.');assert.equal(resultado.dados().foto_resultado,null);assert.equal(resultado.dados().remover_foto_resultado,false)
+  resultado.carregar({id:4,versao:3,resultado:'Conferir a cor.',tem_foto_resultado:true,foto_resultado_legendas:['Resultado completo','','']})
+  assert.deepEqual(resultado.dados().foto_resultado_legendas,['Resultado completo','','']);assert.equal(resultado.dados().resultado,'Conferir a cor.');assert.equal(resultado.dados().foto_resultado,null);assert.equal(resultado.dados().remover_foto_resultado,false)
   const foto=todos(controles.fotoResultadoManualEditor).find(e=>e.tag==='img')
-  assert.equal(foto.hidden,false);assert.equal(foto.src,'/manuais-corte/4/resultado/foto?v=3')
+  assert.equal(foto.hidden,false);assert.equal(foto.src,'/manuais-corte/4/resultado/foto?v=3&posicao=1')
   todos(controles.fotoResultadoManualEditor).find(e=>e.textContent==='Excluir foto').eventos.click();assert.equal(resultado.dados().remover_foto_resultado,true);assert.equal(foto.hidden,true)
   resultado.carregar(null);assert.equal(resultado.dados().resultado,'');assert.equal(todos(controles.fotoResultadoManualEditor).find(e=>e.textContent==='Excluir foto').hidden,true)
 })
@@ -99,4 +99,41 @@ test('excluir durante o preparo invalida a captura pendente e não ressuscita a 
   todos(raiz).find(e=>e.textContent==='Excluir foto').eventos.click()
   resolver({foto:{tipo:'image/jpeg',base64:'QQ=='},url:'data:nova'});await captura
   assert.equal(campo.dados().foto,null);assert.equal(campo.dados().remover_foto,true);assert.equal(todos(raiz).find(e=>e.tag==='img').hidden,true)
+})
+
+test('tres fotos por bloco: adiciona ate o limite e remove somente a selecionada',()=>{
+  const e=fotoEditor.criarEditorFotos(raiz,{urlsIniciais:['/foto1','/foto2','/foto3'],erro(){}})
+  assert.equal(todos(raiz).filter(x=>x.tag==='img').length,3)
+  assert.equal(todos(raiz).find(x=>x.textContent==='+ Adicionar foto').hidden,true)
+  todos(raiz).filter(x=>x.textContent==='Excluir foto')[1].eventos.click()
+  assert.equal(e.dados().remover_foto,false);assert.equal(e.dados().remover_foto_2,true);assert.equal(e.dados().remover_foto_3,false)
+  e.destruir();raiz.replaceChildren()
+  fotoEditor.criarEditorFotos(raiz,{erro(){}})
+  const adicionar=todos(raiz).find(x=>x.textContent==='+ Adicionar foto')
+  assert.equal(todos(raiz).filter(x=>x.tag==='img').length,1)
+  adicionar.eventos.click();adicionar.eventos.click();adicionar.eventos.click()
+  assert.equal(todos(raiz).filter(x=>x.tag==='img').length,3);assert.equal(adicionar.hidden,true)
+})
+test('consulta e impressao incluem tres fotos da peca e tres do resultado',()=>{
+  const m={id:7,produto:'CONJUNTO',versao:2,atualizado_em:'2026-12-07',tem_foto_resultado:true,fotos_resultado_posicoes:[1,2,3],pecas:[{id:8,nome:'BLAZER',medidas:'60 cm',tem_foto:true,fotos_posicoes:[1,2,3]}]}
+  ficha.renderizarFichaManual(raiz,m)
+  const urls=todos(raiz).filter(x=>x.tag==='img').map(x=>x.src)
+  assert.equal(urls.length,6);assert.equal(new Set(urls).size,6);assert.ok(urls.some(u=>u.includes('posicao=3')))
+  const doc={head:elemento(),body:elemento(),documentElement:{},createElement:elemento};globalThis.window={open:()=>({document:doc,print(){}})}
+  ficha.imprimirFichaManual(m)
+  const fotos=todos(doc.body).filter(x=>x.tag==='img'),botao=todos(doc.body).find(x=>x.tag==='button')
+  assert.equal(fotos.length,6);for(const f of fotos.slice(0,5))f.onload();assert.equal(botao.disabled,true);fotos[5].onload();assert.equal(botao.disabled,false)
+})
+
+test('legendas ficam ligadas a sua foto na edicao, consulta e impressao',()=>{
+  const e=fotoEditor.criarEditorFotos(raiz,{urlsIniciais:['/foto1','/foto2','/foto3'],legendasIniciais:['Frente','Verso','Detalhe'],erro(){}})
+  const entradas=todos(raiz).filter(x=>x.tag==='input'&&x.type==='text');assert.equal(entradas.length,3);assert.equal(entradas[1].value,'Verso');assert.equal(entradas[0].maxLength,200)
+  entradas[1].value='Verso revisado';assert.deepEqual(e.dados().foto_legendas,['Frente','Verso revisado','Detalhe']);e.destruir()
+  const m={id:7,produto:'CONJUNTO',versao:2,atualizado_em:'2026-12-07',tem_foto_resultado:true,fotos_resultado_posicoes:[2],foto_resultado_legendas:['','Resultado final',''],pecas:[{id:8,nome:'BLAZER',medidas:'60 cm',tem_foto:true,fotos_posicoes:[1,3],foto_legendas:['Frente <b>literal</b>','','Detalhe da manga']}]}
+  ficha.renderizarFichaManual(raiz,m)
+  assert.deepEqual(todos(raiz).filter(x=>x.className==='manual-foto-legenda').map(x=>x.textContent),['Frente <b>literal</b>','Detalhe da manga','Resultado final'])
+  assert.deepEqual(todos(raiz).filter(x=>x.tag==='img').map(x=>x.alt),['Frente <b>literal</b>','Detalhe da manga','Resultado final'])
+  const doc={head:elemento(),body:elemento(),documentElement:{},createElement:elemento};globalThis.window={open:()=>({document:doc,print(){}})}
+  ficha.imprimirFichaManual(m)
+  for(const legenda of ['Frente <b>literal</b>','Detalhe da manga','Resultado final'])assert.ok(todos(doc.body).some(x=>x.tag==='p'&&x.textContent===legenda))
 })

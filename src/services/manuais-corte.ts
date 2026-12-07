@@ -3,7 +3,8 @@ import { ErroRegra } from "./corte-bloqueado"
 import { PoolClient } from 'pg'
 
 const limiteFoto = 2 * 1024 * 1024
-const campos = "id,produto,variacao,medidas,orientacoes,resultado,(resultado_foto IS NOT NULL) AS tem_foto_resultado,versao,criado_em,atualizado_em,EXISTS(SELECT 1 FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id AND p.foto IS NOT NULL) AS tem_foto"
+const posicoesFotos = (prefixo: string) => `ARRAY_REMOVE(ARRAY[CASE WHEN ${prefixo} IS NOT NULL THEN 1 END,CASE WHEN ${prefixo}_2 IS NOT NULL THEN 2 END,CASE WHEN ${prefixo}_3 IS NOT NULL THEN 3 END],NULL)`
+const campos = `id,produto,variacao,medidas,orientacoes,resultado,resultado_foto_legendas AS foto_resultado_legendas,(resultado_foto IS NOT NULL OR resultado_foto_2 IS NOT NULL OR resultado_foto_3 IS NOT NULL) AS tem_foto_resultado,${posicoesFotos("resultado_foto")} AS fotos_resultado_posicoes,versao,criado_em,atualizado_em,EXISTS(SELECT 1 FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id AND (p.foto IS NOT NULL OR p.foto_2 IS NOT NULL OR p.foto_3 IS NOT NULL)) AS tem_foto`
 type Consulta = Pick<PoolClient,'query'>
 function texto(v: unknown, nome: string, max: number, obrigatorio = false): string {
   if (typeof v !== "string" || v.trim().length > max || (obrigatorio && !v.trim())) throw new ErroRegra(400, `Informe ${nome} (até ${max} caracteres).`)
@@ -21,6 +22,43 @@ export function validarFotoManual(v: unknown): {dados: Buffer; tipo: string} {
   if (!valido || dados.length > limiteFoto || dados.toString('base64') !== base64) throw new ErroRegra(400, 'Use uma foto JPG, PNG ou WebP válida, de até 2 MB.')
   return {dados, tipo}
 }
+function validarLegendas(v:unknown):string[]|undefined {
+  if(v===undefined)return undefined
+  if(!Array.isArray(v)||v.length!==3)throw new ErroRegra(400,'Informe uma legenda para cada uma das 3 fotos; use vazio nas opcionais.')
+  return v.map(t=>texto(t,'a legenda da foto',200))
+}
+async function salvarLegendas(c:Consulta,tabela:string,id:number,legendas:string[]|undefined,removidas:boolean[],coluna='foto_legendas') {
+  if(legendas===undefined&&!removidas.some(Boolean))return
+  await c.query(`UPDATE ${tabela} SET ${coluna}=ARRAY[
+    CASE WHEN $3 THEN '' ELSE (COALESCE($2::text[],${coluna}))[1] END,
+    CASE WHEN $4 THEN '' ELSE (COALESCE($2::text[],${coluna}))[2] END,
+    CASE WHEN $5 THEN '' ELSE (COALESCE($2::text[],${coluna}))[3] END] WHERE id=$1`,[id,legendas??null,...removidas])
+}
+const removidasPeca = (p:ReturnType<typeof validarPeca>) => [p.removerFoto,...p.fotosExtras.map(e=>e.remover)]
+const removidasResultado = (m:ReturnType<typeof validarManual>) => [m.removerFotoResultado,...m.fotosResultadoExtras.map((e:{remover:boolean})=>e.remover)]
+function validarFotosExtras(d: any, prefixo='foto') {
+  for(const chave of Object.keys(d??{})){
+    const posicao=chave.replace(/^remover_/, '').match(new RegExp(`^${prefixo}_(\\d+)$`))
+    if(posicao&&![2,3].includes(Number(posicao[1])))throw new ErroRegra(400,'Use no m\u00e1ximo 3 fotos por bloco.')
+  }
+  return [2,3].map(posicao=>{
+    const chave=`${prefixo}_${posicao}`,remover=d?.[`remover_${chave}`]
+    if(remover!==undefined&&typeof remover!=='boolean')throw new ErroRegra(400,'Opção de foto inválida.')
+    if(remover&&d?.[chave])throw new ErroRegra(400,'Escolha substituir ou remover a foto.')
+    return {posicao,foto:d?.[chave]==null?null:validarFotoManual(d[chave]),remover:remover===true}
+  })
+}
+async function salvarFotosExtras(c:Consulta,tabela:string,id:number,extras:ReturnType<typeof validarFotosExtras>,prefixo='foto') {
+  for(const e of extras)if(e.foto||e.remover)await c.query(`UPDATE ${tabela} SET ${prefixo}_${e.posicao}=$2,${prefixo}_${e.posicao}_tipo=$3 WHERE id=$1`,[id,e.foto?.dados??null,e.foto?.tipo??null])
+}
+function fotosExtrasDiferentes(anterior:any,extras:ReturnType<typeof validarFotosExtras>,prefixo='foto') {
+  return extras.some(e=>anterior[`${prefixo}_${e.posicao}_tipo`]!==(e.foto?.tipo??null)||(e.foto?!anterior[`${prefixo}_${e.posicao}`]?.equals(e.foto.dados):anterior[`${prefixo}_${e.posicao}`]!=null))
+}
+export function validarPosicaoFoto(v: unknown) {
+  if(v===undefined)return null
+  if(!['1','2','3'].includes(String(v)))throw new ErroRegra(400,'Escolha uma foto de 1 a 3.')
+  return Number(v)
+}
 function validarPeca(d: any, varias: boolean) {
   const nomePeca=nome(texto(d?.nome ?? '', 'o nome da peça',100,varias))
   const id=d?.id==null?null:validarIdManual(d.id)
@@ -29,7 +67,7 @@ function validarPeca(d: any, varias: boolean) {
   if (d?.remover_foto !== undefined && typeof d.remover_foto !== 'boolean') throw new ErroRegra(400,'Opção de foto inválida.')
   if (d?.remover_foto && d?.foto) throw new ErroRegra(400,'Escolha substituir ou remover a foto.')
   const foto = d?.foto == null ? null : validarFotoManual(d.foto)
-  return {id,nome:nomePeca,medidas,orientacoes,foto,removerFoto:d?.remover_foto === true}
+  return {id,nome:nomePeca,medidas,orientacoes,foto,legendas:validarLegendas(d?.foto_legendas),fotosExtras:validarFotosExtras(d),removerFoto:d?.remover_foto === true}
 }
 export function validarManual(d: any) {
   const produto=nome(texto(d?.produto,'o nome do produto',200,true))
@@ -43,7 +81,7 @@ export function validarManual(d: any) {
   if(d?.remover_foto_resultado!==undefined&&typeof d.remover_foto_resultado!=='boolean')throw new ErroRegra(400,'Opção da foto do resultado inválida.')
   if(d?.remover_foto_resultado&&d?.foto_resultado)throw new ErroRegra(400,'Escolha substituir ou remover a foto do resultado.')
   const fotoResultado=d?.foto_resultado==null?null:validarFotoManual(d.foto_resultado)
-  return {...pecas[0],produto,variacao,pecas,resultado,fotoResultado,removerFotoResultado:d?.remover_foto_resultado===true}
+  return {...pecas[0],produto,variacao,pecas,resultado,fotoResultado,legendasResultado:validarLegendas(d?.foto_resultado_legendas),fotosResultadoExtras:validarFotosExtras(d,"foto_resultado"),removerFotoResultado:d?.remover_foto_resultado===true}
 }
 export function validarIdManual(v: unknown) {
   if (!/^[1-9]\d{0,9}$/.test(String(v)) || Number(v)>2147483647) throw new ErroRegra(400,'Manual inválido.')
@@ -84,6 +122,17 @@ export async function prepararManuaisCorte() {
       CHECK ((foto IS NULL)=(foto_tipo IS NULL)),CHECK(foto IS NULL OR octet_length(foto)<=2097152),
       CHECK(foto_tipo IS NULL OR foto_tipo IN ('image/jpeg','image/png','image/webp'))
     )`)
+    for(const [tabela,prefixo] of [['manuais_corte','resultado_foto'],['manuais_corte_pecas','foto']]){
+      const colunaLegendas=prefixo==='foto'?'foto_legendas':'resultado_foto_legendas'
+      await c.query(`ALTER TABLE ${tabela} ADD COLUMN IF NOT EXISTS ${colunaLegendas} TEXT[] NOT NULL DEFAULT ARRAY['','',''] CHECK(cardinality(${colunaLegendas})=3)`)
+      for(const n of [2,3]){
+        const coluna=`${prefixo}_${n}`
+        await c.query(`ALTER TABLE ${tabela} ADD COLUMN IF NOT EXISTS ${coluna} BYTEA CHECK(${coluna} IS NULL OR octet_length(${coluna})<=2097152),
+          ADD COLUMN IF NOT EXISTS ${coluna}_tipo TEXT CHECK(${coluna}_tipo IS NULL OR ${coluna}_tipo IN ('image/jpeg','image/png','image/webp'))`)
+        await c.query(`DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='${tabela}'::regclass AND conname='${coluna}_par') THEN
+          ALTER TABLE ${tabela} ADD CONSTRAINT ${coluna}_par CHECK((${coluna} IS NULL)=(${coluna}_tipo IS NULL)); END IF; END $$`)
+      }
+    }
     // Migração idempotente: a ficha antiga se torna a primeira peça, com a mesma foto.
     await c.query(`INSERT INTO manuais_corte_pecas(manual_id,ordem,medidas,orientacoes,foto,foto_tipo)
       SELECT id,0,medidas,orientacoes,foto,foto_tipo FROM manuais_corte m
@@ -95,9 +144,10 @@ export async function prepararManuaisCorte() {
 export async function listarManuais(busca: unknown = '', produto: unknown = '') {
   const termo=texto(busca,'a busca',200), exato=nome(texto(produto,'o produto',200))
   const r=await db.query(`SELECT id,produto,variacao,versao,atualizado_em,
-    (resultado_foto IS NOT NULL) AS tem_foto_resultado,
-    (SELECT p.id FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id AND p.foto IS NOT NULL ORDER BY p.ordem LIMIT 1) AS foto_peca_id,
-    EXISTS(SELECT 1 FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id AND p.foto IS NOT NULL) AS tem_foto,
+    (resultado_foto IS NOT NULL OR resultado_foto_2 IS NOT NULL OR resultado_foto_3 IS NOT NULL) AS tem_foto_resultado,${posicoesFotos("resultado_foto")} AS fotos_resultado_posicoes,
+    (SELECT p.id FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id AND (p.foto IS NOT NULL OR p.foto_2 IS NOT NULL OR p.foto_3 IS NOT NULL) ORDER BY p.ordem LIMIT 1) AS foto_peca_id,
+    (SELECT CASE WHEN p.foto IS NOT NULL THEN 1 WHEN p.foto_2 IS NOT NULL THEN 2 ELSE 3 END FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id AND (p.foto IS NOT NULL OR p.foto_2 IS NOT NULL OR p.foto_3 IS NOT NULL) ORDER BY p.ordem LIMIT 1) AS foto_peca_posicao,
+    EXISTS(SELECT 1 FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id AND (p.foto IS NOT NULL OR p.foto_2 IS NOT NULL OR p.foto_3 IS NOT NULL)) AS tem_foto,
     ARRAY(SELECT nome FROM manuais_corte_pecas p WHERE p.manual_id=manuais_corte.id ORDER BY ordem) AS nomes_pecas FROM manuais_corte
     WHERE arquivado_em IS NULL AND ($1='' OR produto=$1) AND ($2='' OR strpos(upper(produto||' '||variacao),upper($2))>0)
     ORDER BY produto,variacao,id LIMIT 101`,[exato,termo])
@@ -106,7 +156,7 @@ export async function listarManuais(busca: unknown = '', produto: unknown = '') 
 async function lerManual(c:Consulta,id:number) {
   const m=(await c.query(`SELECT ${campos} FROM manuais_corte WHERE id=$1 AND arquivado_em IS NULL`,[id])).rows[0]
   if(!m)throw new ErroRegra(404,'Manual não encontrado ou arquivado.')
-  m.pecas=(await c.query('SELECT id,nome,medidas,orientacoes,(foto IS NOT NULL) AS tem_foto FROM manuais_corte_pecas WHERE manual_id=$1 ORDER BY ordem',[id])).rows
+  m.pecas=(await c.query(`SELECT id,nome,medidas,orientacoes,foto_legendas,(foto IS NOT NULL OR foto_2 IS NOT NULL OR foto_3 IS NOT NULL) AS tem_foto,${posicoesFotos('foto')} AS fotos_posicoes FROM manuais_corte_pecas WHERE manual_id=$1 ORDER BY ordem`,[id])).rows
   return m
 }
 export async function obterManual(id: number) {
@@ -116,16 +166,22 @@ export async function obterManual(id: number) {
     const m=await lerManual(c,id);await c.query('COMMIT');return m
   }catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}
 }
-export async function fotoManual(id: number,pecaId:number|null=null) {
-  const m=(await db.query(`SELECT p.foto,p.foto_tipo FROM manuais_corte_pecas p JOIN manuais_corte m ON m.id=p.manual_id
+export async function fotoManual(id:number,pecaId:number|null=null,posicao:number|null=null) {
+  const fotos=(await db.query(`SELECT p.foto,p.foto_tipo,p.foto_2,p.foto_2_tipo,p.foto_3,p.foto_3_tipo FROM manuais_corte_pecas p JOIN manuais_corte m ON m.id=p.manual_id
     WHERE m.id=$1 AND m.arquivado_em IS NULL AND ($2::integer IS NULL OR p.id=$2) ORDER BY p.ordem LIMIT 1`,[id,pecaId])).rows[0]
-  if(!m?.foto)throw new ErroRegra(404,'Foto não encontrada.')
-  return m
+  return selecionarFoto(fotos,'foto',posicao)
 }
-export async function fotoResultadoManual(id:number) {
-  const m=(await db.query('SELECT resultado_foto AS foto,resultado_foto_tipo AS foto_tipo FROM manuais_corte WHERE id=$1 AND arquivado_em IS NULL',[id])).rows[0]
-  if(!m?.foto)throw new ErroRegra(404,'Foto do resultado não encontrada.')
-  return m
+export async function fotoResultadoManual(id:number,posicao:number|null=null) {
+  const fotos=(await db.query('SELECT resultado_foto,resultado_foto_tipo,resultado_foto_2,resultado_foto_2_tipo,resultado_foto_3,resultado_foto_3_tipo FROM manuais_corte WHERE id=$1 AND arquivado_em IS NULL',[id])).rows[0]
+  return selecionarFoto(fotos,'resultado_foto',posicao)
+}
+function selecionarFoto(fotos:any,prefixo:string,posicao:number|null) {
+  if(posicao!==null&&![1,2,3].includes(posicao))throw new ErroRegra(400,'Foto inválida.')
+  for(const n of posicao===null?[1,2,3]:[posicao]){
+    const chave=prefixo+(n===1?'':'_'+n)
+    if(fotos?.[chave])return {foto:fotos[chave],foto_tipo:fotos[chave+'_tipo']}
+  }
+  throw new ErroRegra(404,'Foto não encontrada.')
 }
 function conflito(e: any): never {
   if(e?.code==='23505')throw new ErroRegra(409,'Já existe um manual para este produto e variação. Edite a ficha existente.')
@@ -142,14 +198,14 @@ export async function criarManual(d: any) {
       VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(chave_envio) DO NOTHING RETURNING id`,
       [d.chave_envio,m.produto,m.variacao,m.medidas,m.orientacoes,m.resultado??'',m.fotoResultado?.dados??null,m.fotoResultado?.tipo??null])
     let id=r.rows[0]?.id
-    if(id){for(const [ordem,p] of m.pecas.entries())await inserirPeca(c,id,ordem,p)}
+    if(id){await salvarLegendas(c,"manuais_corte",id,m.legendasResultado,removidasResultado(m),"resultado_foto_legendas");await salvarFotosExtras(c,"manuais_corte",id,m.fotosResultadoExtras,"resultado_foto");for(const [ordem,p] of m.pecas.entries())await inserirPeca(c,id,ordem,p)}
     else{
       const anterior=(await c.query('SELECT * FROM manuais_corte WHERE chave_envio=$1 FOR UPDATE',[d.chave_envio])).rows[0]
       const anteriores=anterior?(await c.query('SELECT * FROM manuais_corte_pecas WHERE manual_id=$1 ORDER BY ordem',[anterior.id])).rows:[]
       if(!anterior||anterior.arquivado_em||anterior.produto!==m.produto||anterior.variacao!==m.variacao||anterior.resultado!==(m.resultado??'')||
-        anterior.resultado_foto_tipo!==(m.fotoResultado?.tipo??null)||(m.fotoResultado?!anterior.resultado_foto?.equals(m.fotoResultado.dados):anterior.resultado_foto!=null)||
+        JSON.stringify(anterior.resultado_foto_legendas)!==JSON.stringify((m.legendasResultado??['','','']).map((t:string,i:number)=>removidasResultado(m)[i]?'':t))||fotosExtrasDiferentes(anterior,m.fotosResultadoExtras,'resultado_foto')||anterior.resultado_foto_tipo!==(m.fotoResultado?.tipo??null)||(m.fotoResultado?!anterior.resultado_foto?.equals(m.fotoResultado.dados):anterior.resultado_foto!=null)||
         anteriores.length!==m.pecas.length||m.pecas.some((p:any,i:number)=>{
-        const a=anteriores[i];return a.nome!==p.nome||a.medidas!==p.medidas||a.orientacoes!==p.orientacoes||a.foto_tipo!==(p.foto?.tipo??null)||(p.foto?!a.foto?.equals(p.foto.dados):a.foto!=null)
+        const a=anteriores[i];return JSON.stringify(a.foto_legendas)!==JSON.stringify((p.legendas??['','','']).map((t:string,i:number)=>removidasPeca(p)[i]?'':t))||fotosExtrasDiferentes(a,p.fotosExtras)||a.nome!==p.nome||a.medidas!==p.medidas||a.orientacoes!==p.orientacoes||a.foto_tipo!==(p.foto?.tipo??null)||(p.foto?!a.foto?.equals(p.foto.dados):a.foto!=null)
       }))throw new ErroRegra(409,'Este envio já foi usado com outros dados. Abra a ficha existente antes de tentar novamente.')
       id=anterior.id
     }
@@ -157,7 +213,9 @@ export async function criarManual(d: any) {
   }catch(e){await c.query('ROLLBACK');conflito(e)}finally{c.release()}
 }
 async function inserirPeca(c:Consulta,id:number,ordem:number,p:any){
-  await c.query('INSERT INTO manuais_corte_pecas(manual_id,ordem,nome,medidas,orientacoes,foto,foto_tipo) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,ordem,p.nome,p.medidas,p.orientacoes,p.foto?.dados??null,p.foto?.tipo??null])
+  const r=await c.query('INSERT INTO manuais_corte_pecas(manual_id,ordem,nome,medidas,orientacoes,foto,foto_tipo) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',[id,ordem,p.nome,p.medidas,p.orientacoes,p.foto?.dados??null,p.foto?.tipo??null])
+  await salvarFotosExtras(c,"manuais_corte_pecas",r.rows[0].id,p.fotosExtras)
+  await salvarLegendas(c,"manuais_corte_pecas",r.rows[0].id,p.legendas,removidasPeca(p))
 }
 export async function atualizarManual(id: number,d: any) {
   const m=validarManual(d),v=versao(d?.versao),c=await db.connect()
@@ -170,6 +228,8 @@ export async function atualizarManual(id: number,d: any) {
       versao=versao+1,atualizado_em=CURRENT_TIMESTAMP WHERE id=$1 AND versao=$6 AND arquivado_em IS NULL RETURNING id`,
       [id,m.produto,m.variacao,m.medidas,m.orientacoes,v,m.resultado??null,m.removerFotoResultado||!!m.fotoResultado,m.fotoResultado?.dados??null,m.fotoResultado?.tipo??null])
     if(!r.rows[0])throw new ErroRegra(412,'A ficha foi alterada ou arquivada em outra tela. Seus campos foram mantidos; abra o manual novamente para conferir.')
+    await salvarFotosExtras(c,'manuais_corte',id,m.fotosResultadoExtras,'resultado_foto')
+    await salvarLegendas(c,'manuais_corte',id,m.legendasResultado,removidasResultado(m),'resultado_foto_legendas')
     const anteriores=(await c.query('SELECT id FROM manuais_corte_pecas WHERE manual_id=$1 ORDER BY ordem',[id])).rows.map(p=>p.id)
     if(d.pecas===undefined){
       if(anteriores.length!==1)throw new ErroRegra(400,'Este manual tem várias peças. Atualize a página antes de editar.')
@@ -184,6 +244,8 @@ export async function atualizarManual(id: number,d: any) {
       await c.query(`UPDATE manuais_corte_pecas SET ordem=$3,nome=$4,medidas=$5,orientacoes=$6,
         foto=CASE WHEN $7 THEN $8::bytea ELSE foto END,foto_tipo=CASE WHEN $7 THEN $9::text ELSE foto_tipo END WHERE manual_id=$1 AND id=$2`,
         [id,p.id,ordem,p.nome,p.medidas,p.orientacoes,mudar,p.foto?.dados??null,p.foto?.tipo??null])
+      await salvarFotosExtras(c,"manuais_corte_pecas",p.id,p.fotosExtras)
+      await salvarLegendas(c,"manuais_corte_pecas",p.id,p.legendas,removidasPeca(p))
     }
     const salvo=await lerManual(c,id);await c.query('COMMIT');return salvo
   }catch(e){await c.query('ROLLBACK');conflito(e)}finally{c.release()}
@@ -215,6 +277,11 @@ export async function duplicarManual(id:number,d:any){
       if(r.rows[0]){
         await c.query(`INSERT INTO manuais_corte_pecas(manual_id,ordem,nome,medidas,orientacoes,foto,foto_tipo)
           SELECT $1,ordem,nome,medidas,orientacoes,foto,foto_tipo FROM manuais_corte_pecas WHERE manual_id=$2`,[r.rows[0].id,id])
+        for(const [tabela,prefixo] of [['manuais_corte','resultado_foto'],['manuais_corte_pecas','foto']]){
+          const campos=[prefixo==='foto'?'foto_legendas':'resultado_foto_legendas',...[2,3].flatMap(n=>[`${prefixo}_${n}`,`${prefixo}_${n}_tipo`])]
+          const condicao=tabela==='manuais_corte'?'destino.id=$1 AND origem.id=$2':'destino.manual_id=$1 AND origem.manual_id=$2 AND destino.ordem=origem.ordem'
+          await c.query(`UPDATE ${tabela} destino SET ${campos.map(c=>`${c}=origem.${c}`).join(',')} FROM ${tabela} origem WHERE ${condicao}`,[r.rows[0].id,id])
+        }
         salvo=await lerManual(c,r.rows[0].id)
       }else salvo=await reenviado()
     }

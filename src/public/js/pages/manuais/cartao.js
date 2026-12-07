@@ -5,7 +5,7 @@ export function criarCartaoManual(m,abrir,acoes={}){
   const card=criar('button','','manual-card btn-secondary');card.type='button'
   card.setAttribute('aria-label',`${m.produto} — ${m.variacao||'Padrão'}. Abrir manual`)
   const miniatura=criar('span','','manual-card-imagem'),reserva=criar('span','Sem foto','manual-card-sem-foto');miniatura.append(reserva)
-  const url=m.tem_foto_resultado?urlFotoResultadoManual(m):m.foto_peca_id?urlFotoManual(m,{id:m.foto_peca_id}):null
+  const url=m.tem_foto_resultado?urlFotoResultadoManual(m,m.fotos_resultado_posicoes?.[0]??null):m.foto_peca_id?urlFotoManual(m,{id:m.foto_peca_id},m.foto_peca_posicao??null):null
   if(url){
     const img=criar('img');img.alt='';img.loading='lazy';img.decoding='async';img.width=84;img.height=84
     img.addEventListener('load',()=>{miniatura.classList.add('com-foto');reserva.hidden=true})

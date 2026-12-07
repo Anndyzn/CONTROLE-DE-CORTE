@@ -43,3 +43,26 @@ export function criarEditorFoto(raiz,{urlInicial='',alterar=()=>{},erro,preparar
     destruir(){descartado=true;++token}
   }
 }
+
+// Cada posicao e independente: remover uma foto nao desloca as demais.
+export function criarEditorFotos(raiz,{urlsIniciais=[],legendasIniciais=[],alterar=()=>{},erro,preparar}){
+  const grade=document.createElement('div');grade.className='manual-fotos-editor';raiz.append(grade)
+  const adicionar=document.createElement('button');adicionar.type='button';adicionar.className='btn-secondary';adicionar.textContent='+ Adicionar foto';raiz.append(adicionar)
+  const ajuda=document.createElement('p');ajuda.className='small-help';ajuda.textContent='Até 3 fotos neste bloco. Cada foto pode ser visualizada, substituída ou excluída.';raiz.append(ajuda)
+  const editores=new Map(),legendas=new Map()
+  function incluir(posicao){
+    const bloco=document.createElement('section');bloco.className='manual-foto-slot';grade.append(bloco)
+    const titulo=document.createElement('h4');titulo.textContent=`Foto ${posicao}`;bloco.append(titulo)
+    editores.set(posicao,criarEditorFoto(bloco,{urlInicial:urlsIniciais[posicao-1]||'',alterar,erro,preparar}))
+    const rotulo=document.createElement('label');rotulo.className='manual-legenda-campo';rotulo.textContent='Legenda (opcional)'
+    const legenda=document.createElement('input');legenda.type='text';legenda.maxLength=200;legenda.value=legendasIniciais[posicao-1]||'';legenda.placeholder='Ex.: Frente do blazer';legenda.addEventListener('input',alterar);rotulo.append(legenda);bloco.append(rotulo);legendas.set(posicao,legenda)
+    adicionar.hidden=editores.size===3
+  }
+  incluir(1)
+  for(const n of [2,3])if(urlsIniciais[n-1])incluir(n)
+  adicionar.addEventListener('click',()=>{const n=[1,2,3].find(n=>!editores.has(n));if(n)incluir(n)})
+  return {
+    dados(){const dados={foto_legendas:[1,2,3].map(n=>legendas.get(n)?.value.trim()||'')};for(const n of [1,2,3]){const d=editores.get(n)?.dados()||{foto:null,remover_foto:false},s=n===1?'':'_'+n;dados['foto'+s]=d.foto;dados['remover_foto'+s]=d.remover_foto}return dados},
+    destruir(){for(const e of editores.values())e.destruir()}
+  }
+}

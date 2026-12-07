@@ -153,23 +153,26 @@ controles alteram somente a visualização, mantendo o arquivo e a impressão or
 
 **Manuais de corte:** cadastre uma ficha por nome de produto e variação opcional
 (por exemplo, Casal ou Queen). Dentro da ficha, **Adicionar peça** identifica
-componentes como Blazer e Vestido, cada um com suas medidas, orientações e foto
+componentes como Blazer e Vestido, cada um com suas medidas, orientações e até 3 fotos
 do risco. A nomenclatura do produto permanece igual. Para uma peça só, seu nome
 é opcional; para várias, cada uma precisa de um nome diferente (até 6 peças).
-Abaixo das peças, **Resultado do corte** reúne observações gerais e uma foto
-opcional do corte completo. Esses campos também aparecem na consulta e na
-impressão, quando preenchidos. A foto do resultado segue o limite de 2 MB.
+Abaixo das peças, **Resultado do corte** reúne observações gerais e até 3 fotos
+opcionais do corte completo. Esses campos também aparecem na consulta e na
+impressão, quando preenchidos. Cada foto segue o limite de 2 MB.
 As fotos já cadastradas aparecem na edição, com **Ver foto**, **Substituir foto**,
 **Tirar foto** e **Excluir foto**. A câmera é oferecida nos dispositivos compatíveis;
-no computador, o seletor de arquivos continua disponível. A última foto escolhida
-substitui a anterior ao salvar o manual. Fotos de câmera maiores que 2 MB são
+no computador, o seletor de arquivos continua disponível. Use **Adicionar foto** para abrir mais espaços, até 3 por bloco. A última foto escolhida
+substitui apenas a imagem daquele espaço ao salvar o manual. Fotos de câmera maiores que 2 MB são
 ajustadas no navegador (originais de até 30 MB), mantendo o limite de armazenamento.
 **Desfazer** recupera a foto cadastrada antes de salvar a alteração.
+Cada imagem pode ter uma **Legenda (opcional)** de até 200 caracteres, como
+“Frente do blazer”. A legenda aparece na consulta, ao ampliar e na impressão,
+e acompanha a foto ao duplicar a ficha. Excluir uma foto também limpa sua legenda ao salvar.
 Use o mesmo nome do corte, sugerido enquanto digita. No corte selecionado, **Ver
 manual** abre as fichas correspondentes sem limpar os lançamentos; escolha a
 variação e consulte ou imprima. As medidas são texto livre e devem incluir as
 unidades. A foto é opcional (JPG, PNG ou WebP, até 2 MB), armazenada no banco e
-incluída no backup completo. Cada peça pode ter uma foto. Editar mantém as fotos existentes até substituí-las ou
+incluída no backup completo. Cada peça pode ter até 3 fotos, todas disponíveis na consulta e na impressão. Editar mantém as fotos existentes até substituí-las ou
 marcar sua remoção. Arquivar retira a ficha da consulta e preserva o registro.
 Se duas pessoas editarem a mesma ficha, a segunda gravação é bloqueada para
 evitar sobrescrever uma alteração sem conferência.
