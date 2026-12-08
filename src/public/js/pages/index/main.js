@@ -1,3 +1,5 @@
+import {definirAberturaCorteAviso} from '../../core/avisos-recebimento.js'
+import {abrirCortePeloAviso} from './navegacao-aviso.js'
 import {
   inicializarCortes,
   carregarCortesEmAndamento,
@@ -75,6 +77,7 @@ desabilitarProducao("SEM_CORTE")
   inicializarTrabalhos({buscarCorte,carregarCortesEmAndamento})
   inicializarResumoProducao()
   inicializarManualCorte()
+  definirAberturaCorteAviso(numero=>abrirCortePeloAviso(numero,buscarCorte))
 
 
   // ========================================
@@ -91,7 +94,7 @@ desabilitarProducao("SEM_CORTE")
   // ========================================
 
   inicializarRealtime()
-  // Links dos lembretes abrem em outra aba para preservar campos em preenchimento.
+  // Nas outras telas, o link do lembrete abre o corte nesta mesma aba.
   const corteAviso=new URLSearchParams(window.location.search).get('corte')
   if(corteAviso&&/^[1-9]\d{0,9}$/.test(corteAviso))await buscarCorte(corteAviso)
 

@@ -17,7 +17,7 @@ function ambiente({liberado=true,oculto=false,bloqueado=false,simulacao=false,st
     localStorage:{getItem:k=>{if(bloqueado)throw Error();return storage.get(k)||null},setItem:(k,v)=>{if(bloqueado)throw Error();storage.set(k,v)}},
     apiGet:async()=>{chamadas++;if(falhar)throw Error('Offline');return structuredClone(dados)},
     liberarSomAvisos:async()=>{som=true;return true},somAvisosLiberado:()=>som,tocarSomAviso:()=>{if(!som)return false;toques++;return true},setInterval:f=>{intervalo=f}}
-  vm.createContext(contexto);vm.runInContext(fs.readFileSync('src/public/js/core/avisos-recebimento.js','utf8').replace(/^import[^\n]*\n/gm,'').replace('export function','function'),contexto)
+  vm.createContext(contexto);vm.runInContext(fs.readFileSync('src/public/js/core/avisos-recebimento.js','utf8').replace(/^import[^\n]*\n/gm,'').replace(/export function/g,'function'),contexto)
   return {body,document,contexto,eventos,janelas,storage,iniciar:()=>contexto.inicializarAvisosSistema(),tick:()=>intervalo(),dados:v=>dados=v,agora:v=>agora=v,falhar:()=>falhar=true,get toques(){return toques},get chamadas(){return chamadas}}
 }
 function botao(a,texto){return a.body.children[0].children.at(-1).children.find(e=>e.textContent===texto)}
@@ -59,9 +59,18 @@ test('fim do expediente lista cortes com links seguros e desaparece ao concluir 
  const a=ambiente(),fim={...aviso('expediente:2026-12-02:0','expediente'),trabalhos:[{id:3,numero_corte:962,mesa:'MESA 1',operador:'<b>ANA</b>',data:'2026-12-01'}]}
  a.dados(resposta([fim]));a.iniciar();await proximo()
  const todos=e=>[e,...e.children.flatMap(todos)],link=todos(a.body).find(e=>e.textContent==='Abrir lançamento')
- assert.equal(link.href,'index.html?corte=962');assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');assert.equal(a.toques,1)
+ assert.equal(link.href,'index.html?corte=962');assert.equal(link.target,undefined);assert.equal(a.toques,1)
  assert.ok(todos(a.body).some(e=>e.textContent.includes('<b>ANA</b>')))
  await a.tick();assert.equal(a.toques,1)
  a.dados(resposta([{...fim,trabalhos:[{...fim.trabalhos[0],numero_corte:963}]}]));await a.tick();assert.equal(todos(a.body).find(e=>e.textContent==='Abrir lançamento').href,'index.html?corte=963');assert.equal(a.toques,1)
  a.dados(resposta([]));await a.tick();assert.equal(a.body.children.length,0)
+})
+
+test('na home, abrir lancamento usa a tela atual sem navegar ou criar aba',async()=>{
+ const a=ambiente(),fim={...aviso('expediente:1','expediente'),trabalhos:[{numero_corte:990,mesa:'MESA 3',operador:'SOFIA',data:'2026-12-08'}]}
+ const abertos=[];a.contexto.definirAberturaCorteAviso(async n=>abertos.push(n));a.dados(resposta([fim]));a.iniciar();await proximo()
+ const todos=e=>[e,...e.children.flatMap(todos)],link=todos(a.body).find(e=>e.textContent==='Abrir lançamento');let prevenido=false
+ await link.events.click({preventDefault(){prevenido=true}})
+ assert.equal(prevenido,true);assert.deepEqual(abertos,['990']);assert.equal(link.target,undefined)
+ prevenido=false;await link.events.click({ctrlKey:true,preventDefault(){prevenido=true}});assert.equal(prevenido,false);assert.equal(abertos.length,1)
 })

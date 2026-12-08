@@ -1,6 +1,7 @@
 import {apiGet} from './api.js'
 import {liberarSomAvisos,somAvisosLiberado,tocarSomAviso} from './avisos-som.js'
-let iniciado=false
+let iniciado=false,abrirCorteAviso=null,abrindoCorte=false
+export function definirAberturaCorteAviso(abrir){abrirCorteAviso=abrir}
 
 export function inicializarAvisosSistema(){
   if(iniciado)return
@@ -50,7 +51,13 @@ export function inicializarAvisosSistema(){
       for(const t of a.trabalhos){
         if(!Number.isSafeInteger(Number(t.numero_corte))||Number(t.numero_corte)<=0)continue
         const item=criar('li'),descricao=criar('span',`${t.mesa} · Corte ${t.numero_corte} · ${t.operador} · ${String(t.data).split('-').reverse().join('/')}`)
-        const link=criar('a','Abrir lançamento');link.href=`index.html?corte=${encodeURIComponent(t.numero_corte)}`;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',`Abrir lançamento do corte ${t.numero_corte} em uma nova aba`)
+        const link=criar('a','Abrir lançamento');link.href=`index.html?corte=${encodeURIComponent(t.numero_corte)}`;link.setAttribute('aria-label',`Abrir lançamento do corte ${t.numero_corte} nesta aba`)
+        link.addEventListener('click',async e=>{
+          if(!abrirCorteAviso||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+          e.preventDefault();if(abrindoCorte)return
+          abrindoCorte=true
+          try{await abrirCorteAviso(String(t.numero_corte))}finally{abrindoCorte=false}
+        })
         item.append(descricao,link);lista.append(item)
       }
       aviso.append(lista)
