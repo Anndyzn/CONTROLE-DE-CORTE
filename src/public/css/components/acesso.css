@@ -3,9 +3,7 @@ html[data-perfil="equipe"] #painelNomesSankhya,
 html[data-perfil="equipe"] #editarVinculosCorteSankhya,
 html[data-perfil="equipe"] .btn-editar-item,
 html[data-perfil="equipe"] .btn-excluir-item,
-html[data-perfil="equipe"] .manual-card-menu,
-html[data-perfil="equipe"] #novoManual,
-html[data-perfil="equipe"] #editarManual,
+html[data-perfil="equipe"] .manual-opcao-perigo,
 html[data-perfil="equipe"] #arquivarManual,
 html[data-perfil="equipe"] #cancelarInicioPendente,
 html[data-perfil="equipe"] #cancelarInicioConfirmado,
@@ -74,3 +72,7 @@ html[data-perfil="equipe"] .acoes-item::after {content:"Correções no Admin";fo
 .lembrete-turno-acoes {flex-wrap:wrap}
 @media(max-width:1150px){.avisos-admin-grid{grid-template-columns:minmax(0,1fr)}}
 @media print {.sidebar-rodape,.acesso-ambiente-teste{display:none !important}}
+
+.lembrete-expediente-lista {list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.lembrete-expediente-lista li {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;background:#f2f6fc;border-radius:8px;font-size:12px}
+.lembrete-expediente-lista a {flex-shrink:0;font-weight:700;text-decoration:underline}

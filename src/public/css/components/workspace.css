@@ -103,3 +103,8 @@ body.app-layout .consulta-detalhe-abas [aria-selected=true] { background:#fff;co
   body.app-layout #detalheCorte [role=tabpanel][hidden] { display:block!important; }
   body.app-layout:not(.page-tecidos) .table-wrap :is(td,th) { position:static!important;box-shadow:none!important; }
 }
+
+body.app-layout .mesa-card.mesa-com-pendencia {border-top-color:#d68a12;background:linear-gradient(180deg,#fff8e9,#fff 72%)}
+.mesa-com-pendencia .mesa-situacao {background:#fff0cd;color:#885400}
+.mesa-com-pendencia .mesa-trabalho-pendente {border-left:3px solid #d68a12}
+.inicio-anterior-pendente {background:#fff8e9;border:1px solid #e8c786;border-left:4px solid #d68a12;border-radius:12px;padding:16px}

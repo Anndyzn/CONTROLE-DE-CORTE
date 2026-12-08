@@ -91,6 +91,10 @@ desabilitarProducao("SEM_CORTE")
   // ========================================
 
   inicializarRealtime()
+  // Links dos lembretes abrem em outra aba para preservar campos em preenchimento.
+  const corteAviso=new URLSearchParams(window.location.search).get('corte')
+  if(corteAviso&&/^[1-9]\d{0,9}$/.test(corteAviso))await buscarCorte(corteAviso)
+
 
 
   console.log(

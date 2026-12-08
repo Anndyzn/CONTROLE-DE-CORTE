@@ -6,6 +6,7 @@ import { validarJustificativa, registrarAlteracaoAdmin } from "./historico-admin
 const normalizar=(v:string)=>v.trim().replace(/\s+/g," ").toUpperCase()
 const campos=`id,numero_corte,mesa,operador,turno,status,iniciado_em,inicio_real_em,versao,
   TO_CHAR(data_trabalho,'YYYY-MM-DD') AS data,
+  ((CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo')::date-data_trabalho) AS dias_pendente,
   TO_CHAR(COALESCE(inicio_real_em,iniciado_em) AT TIME ZONE 'America/Sao_Paulo','HH24:MI') AS hora_inicio`
 
 export async function conferirInicioReal(client:PoolClient,dados:any){

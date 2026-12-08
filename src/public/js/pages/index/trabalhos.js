@@ -57,7 +57,10 @@ function mostrarInicio(){
   if(!t)return
   campo("trabalhoInicioResumo").textContent=`${t.operador} · ${t.turno} · ${t.mesa}`
   campo("trabalhoInicioHorario").textContent=`Início registrado: ${dataBr(t.data)} às ${t.hora_inicio}`
-  campo("usarInicioTrabalho").textContent="Usar meu horário de início"
+  const anterior=Number.isInteger(t.dias_pendente)&&t.dias_pendente>0
+  campo("conferenciaInicio").classList[anterior?'add':'remove']('inicio-anterior-pendente')
+  if(anterior)campo("trabalhoInicioHorario").textContent=`Produção de ${t.dias_pendente===1?'ontem':dataBr(t.data)} pendente. Início: ${dataBr(t.data)} às ${t.hora_inicio}. Informe o término real e a folha final antes de assumir novamente.`
+  campo("usarInicioTrabalho").textContent=anterior?"Lançar esta produção pendente":"Usar meu horário de início"
   campo("corrigirInicioTrabalho").textContent="Corrigir início"
 }
 
@@ -196,7 +199,8 @@ async function assumir(corte){
     if(r.novo){
       try{localStorage.setItem(chavePreferenciaInicio,JSON.stringify({operador:dadosInicio.operador.trim(),turno:dadosInicio.turno}))}catch{ /* Sem armazenamento, apenas não lembra a sugestão. */ }
     }
-    mostrarToast(r.novo?"Início registrado. Ao lançar a produção, confirme este horário e informe o término.":"Este corte já tem um início registrado. Abra a produção para continuar.","sucesso","Trabalho registrado")
+    const anterior=!r.novo&&Number.isInteger(r.trabalho?.dias_pendente)&&r.trabalho.dias_pendente>0
+    mostrarToast(anterior?`Falta lançar a produção de ${dataBr(r.trabalho.data)} de ${r.trabalho.operador}. Lance o término e a folha final para liberar um novo início.`:r.novo?"Início registrado. Ao lançar a produção, confirme este horário e informe o término.":"Este corte já tem um início registrado. Abra a produção para continuar.",r.novo?"sucesso":"atencao",anterior?"Produção anterior pendente":r.novo?"Trabalho registrado":"Trabalho já iniciado")
     await atualizarMesas()
     if(numeroAtual()===String(corte.numero))await atualizarTrabalhos()
   }catch(e){mostrarToast(e.message,"erro","Não foi possível assumir")}

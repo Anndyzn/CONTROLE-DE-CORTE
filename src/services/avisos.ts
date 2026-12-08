@@ -1,4 +1,5 @@
 import db from '../database-pg'
+import {obterLembretesExpediente} from './lembrete-expediente'
 import {createHash} from 'crypto'
 import {ErroRegra} from './corte-bloqueado'
 import {contextoAcesso} from './contexto-acesso'
@@ -74,7 +75,10 @@ export async function obterAvisos() {
       FROM avisos_avulsos a CROSS JOIN cfg c WHERE a.cancelado_em IS NULL AND a.inicio_em<=NOW() AND a.fim_em>NOW()
     ) SELECT NOW() AS agora,(SELECT ROW_TO_JSON(c) FROM cfg c) AS configuracao,
       COALESCE((SELECT JSON_AGG(a ORDER BY (a.tipo='avulso') DESC,a.inicio_em DESC,a.id) FROM ativos a),'[]'::json) AS ativos`)
-  return r.rows[0]
+  const resposta=r.rows[0]
+  const expediente=await obterLembretesExpediente(new Date(resposta.agora),resposta.configuracao?.som===true)
+  resposta.ativos=[...resposta.ativos,...expediente]
+  return resposta
 }
 export async function configurarAvisos(dados: any) {
   const login=admin(),d=validarConfiguracaoAvisos(dados)

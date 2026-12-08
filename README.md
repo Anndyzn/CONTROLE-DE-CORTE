@@ -8,7 +8,8 @@ para facilitar o lançamento manual no Sankhya.
 
 O sistema exige login. A conta **equipe** usa as funções diárias; **admin** também
 pode corrigir/excluir registros, reabrir cortes/PIs, padronizar nomes, gerenciar
-vínculos Sankhya e criar/editar/arquivar manuais. Tecidos com defeito mantém as
+vínculos Sankhya e arquivar manuais. A equipe também pode criar, editar e
+duplicar manuais, com as fotos e legendas. Tecidos com defeito mantém as
 ações atuais para a equipe. Os operadores continuam informados nos lançamentos;
 a conta compartilhada não identifica qual pessoa estava usando o computador.
 
@@ -354,3 +355,7 @@ Frontend: HTML, CSS e JavaScript com módulos.
 - [Padronização de nomes](docs/padronizacao-nomes.md)
 - [Apoio ao lançamento no Sankhya](docs/integracao-sankhya.md)
 - [Backup e recuperação](docs/backup-e-recuperacao.md)
+
+Quando existe trabalho assumido em um dia anterior sem produção lançada, a mesa destaca **Produção anterior pendente** com operador, turno e data. Use **Lançar produção anterior**, confira o início original e informe término e folha final. Um novo início só é liberado após concluir esse lançamento; a data da última produção, sozinha, não significa pendência.
+
+**Lembrete de saída:** de segunda a quinta, 15h45 (saída 16h) e 17h15 (saída 17h30); sexta, 14h45 (saída 15h) e 16h15 (saída 16h30), horário de Brasília. Aparece apenas com trabalhos abertos, até a saída; não aparece aos fins de semana. Lista mesa, corte, operador e data, com **Abrir lançamento** em nova aba. A conta compartilhada recebe a lista geral de pendências. Usa o som e a dispensa por computador dos demais avisos e não salva produção automaticamente. Requer o sistema aberto e conexão.

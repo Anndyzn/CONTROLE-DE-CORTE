@@ -40,11 +40,12 @@ function previaUltimaProducao(corte) {
   previa.append(cabecalho)
   if(Array.isArray(corte.trabalhos_pendentes_anteriores)&&corte.trabalhos_pendentes_anteriores.length){
     const aviso=document.createElement("div");aviso.className="mesa-trabalho-pendente"
-    const titulo=document.createElement("strong");titulo.textContent="Produção ainda não lançada";aviso.append(titulo)
+    const titulo=document.createElement("strong");titulo.textContent="Produção anterior pendente";aviso.append(titulo)
     for(const inicio of corte.trabalhos_pendentes_anteriores){
       const linha=document.createElement("span"),dia=String(inicio.data).split("-").reverse().join("/")
       linha.textContent=`${inicio.operador} · ${inicio.turno} · início ${inicio.dias_pendente===1?"ontem":dia} às ${inicio.hora_inicio}`;aviso.append(linha)
     }
+    const ajuda=document.createElement("span");ajuda.textContent="Lance esta produção para liberar um novo início.";aviso.append(ajuda)
     previa.append(aviso)
   }
   if(Array.isArray(corte.trabalho_hoje)&&corte.trabalho_hoje.length){
@@ -166,7 +167,9 @@ function renderizarPainelMesas() {
     const card = document.createElement("article")
     card.className = `mesa-card mesa-${situacao}`
     const trabalhandoHoje=ocupantes.some(c=>Array.isArray(c.trabalho_hoje)&&c.trabalho_hoje.length>0)
+    const producaoAnteriorPendente=ocupantes.some(c=>c.trabalhos_pendentes_anteriores?.length>0)
     if(trabalhandoHoje)card.className+=' mesa-em-trabalho'
+    if(producaoAnteriorPendente)card.className+=' mesa-com-pendencia'
     const cabecalho = document.createElement("div")
     cabecalho.className = "mesa-cabecalho"
     const titulo = document.createElement("h3")
@@ -174,7 +177,7 @@ function renderizarPainelMesas() {
     const status = document.createElement("span")
     status.className = "mesa-situacao"
     status.textContent = !consultaConcluida ? erroConsulta ? "Indisponível" : "Consultando"
-      : trabalhandoHoje ? "Em trabalho" : ocupantes.length ? "Ocupada" : "Livre"
+      : producaoAnteriorPendente ? "Produção pendente" : trabalhandoHoje ? "Em trabalho" : ocupantes.length ? "Ocupada" : "Livre"
     cabecalho.append(titulo, status)
     card.append(cabecalho)
 
@@ -196,7 +199,7 @@ function renderizarPainelMesas() {
           item.append(assumir)
         }
         if (acoesMesas.abrirCorte) {
-          const rotulo = iniciado ? "Concluir trabalho" : "Abrir corte"
+          const rotulo = corte.trabalhos_pendentes_anteriores?.length ? "Lançar produção anterior" : iniciado ? "Concluir trabalho" : "Abrir corte"
           const abrir = botaoAcaoMesa(rotulo, () => acoesMesas.abrirCorte(corte.numero), true)
           if (!iniciado && acoesMesas.assumirTrabalho) abrir.className += " btn-secondary mesa-abrir"
           abrir.setAttribute("aria-label", `${rotulo} · corte ${corte.numero} da ${mesa}`)

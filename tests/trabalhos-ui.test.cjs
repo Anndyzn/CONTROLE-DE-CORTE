@@ -1,7 +1,7 @@
 const {test,beforeEach}=require('node:test')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-let modulo,elementos,consulta,confirmacao,observador,resumo,postar,editar,cancelar,configRascunho,seq=0
+let avisos,modulo,elementos,consulta,confirmacao,observador,resumo,postar,editar,cancelar,configRascunho,seq=0
 const t={id:1,numero_corte:929,mesa:'MESA 1',operador:'TESTE',turno:'1º TURNO',data:'2026-11-17',hora_inicio:'08:10',producao_base_id:8,folha_inicio:12}
 function elemento(){
  const classes=new Set()
@@ -9,6 +9,7 @@ function elemento(){
  replaceChildren(...c){this.children=c;this.options=c},append(...c){this.children.push(...c)},focus(){this.focado=true},addEventListener(){},reportValidity(){return false}}
 }
 beforeEach(async()=>{
+ avisos=[]
  const memoria=new Map()
  globalThis.localStorage={getItem:k=>memoria.get(k)??null,setItem:(k,v)=>memoria.set(k,v)}
  elementos=Object.fromEntries(['numeroCorteSelecionado','data','turno','operador','operadorOutro','horaInicio','preencherHoraInicio','secaoProducao','trabalhoSelecionado','trabalhoSelecionadoResumo','horaFim','folhaInicio','folhaParouInput','statusProducao','painelTrabalhos','cancelarTrabalho','atualizarTrabalhos','trabalhoPendente','escolhaTrabalho','conferenciaInicio','trabalhoInicioResumo','trabalhoInicioHorario','inicioRealData','inicioRealHora','camposInicioReal','usarInicioTrabalho','corrigirInicioTrabalho','limparProducao','assumirInicioReal','assumirCamposReais','assumirDataReal','assumirHoraReal'].map(id=>[id,elemento()]))
@@ -24,7 +25,7 @@ beforeEach(async()=>{
  globalThis.document={getElementById:id=>elementos[id],createElement:elemento,querySelector:()=>null}
  globalThis.window={addEventListener(){}}
  globalThis.MutationObserver=class{constructor(fn){observador=fn}observe(){}}
- globalThis.__trabalhosTeste={apiGet:(url)=>url.endsWith('/resumo')?Promise.resolve(resumo):consulta(url),apiPost:(...a)=>postar(...a),mostrarToast(){},confirmarAcao:(...a)=>confirmacao(...a),inicializarControleMesas(){},configurarRascunhoTrabalho:c=>{configRascunho=c},salvarRascunhoGrupo(){},versaoRascunho:()=>null,limparRascunhoGrupo(){},editarInicio:(...a)=>editar(...a),cancelarInicio:(...a)=>cancelar(...a)}
+ globalThis.__trabalhosTeste={apiGet:(url)=>url.endsWith('/resumo')?Promise.resolve(resumo):consulta(url),apiPost:(...a)=>postar(...a),mostrarToast:(...args)=>avisos.push(args),confirmarAcao:(...a)=>confirmacao(...a),inicializarControleMesas(){},configurarRascunhoTrabalho:c=>{configRascunho=c},salvarRascunhoGrupo(){},versaoRascunho:()=>null,limparRascunhoGrupo(){},editarInicio:(...a)=>editar(...a),cancelarInicio:(...a)=>cancelar(...a)}
  const codigo=fs.readFileSync('src/public/js/pages/index/trabalhos.js','utf8').replace(/^import[^\n]*\n/gm,'')
  modulo=await import(`data:text/javascript;base64,${Buffer.from('const {apiGet,apiPost,mostrarToast,confirmarAcao,inicializarControleMesas,configurarRascunhoTrabalho,salvarRascunhoGrupo,versaoRascunho,limparRascunhoGrupo,editarInicio,cancelarInicio}=globalThis.__trabalhosTeste;\n'+codigo).toString('base64')}#${++seq}`)
  modulo.inicializarTrabalhos({buscarCorte:async()=>{},carregarCortesEmAndamento:async()=>{}})
@@ -196,4 +197,20 @@ test('alterar início exige nova confirmação para salvar',async()=>{
  assert.deepEqual(modulo.dadosTrabalho(),{})
  await elementos.usarInicioTrabalho.onclick()
  assert.equal(modulo.dadosTrabalho().trabalho_id,1)
+})
+
+test('trabalho anterior orienta lancar o dia original e nunca troca a data para hoje',async()=>{
+ consulta=async()=>({trabalhos:[{...t,dias_pendente:1}]});await modulo.atualizarTrabalhos()
+ assert.match(elementos.trabalhoInicioHorario.textContent,/ontem pendente/)
+ assert.equal(elementos.conferenciaInicio.classList.contains('inicio-anterior-pendente'),true)
+ assert.equal(elementos.usarInicioTrabalho.textContent,'Lançar esta produção pendente')
+ await elementos.usarInicioTrabalho.onclick();assert.equal(elementos.data.value,t.data);assert.equal(elementos.horaInicio.value,t.hora_inicio)
+})
+test('tentativa de assumir com inicio antigo nao anuncia sucesso de novo trabalho',async()=>{
+ consulta=async()=>({trabalhos:[]});await modulo.atualizarTrabalhos()
+ elementos.dialogAssumir.showModal=()=>{elementos.assumirOperador.value='TESTE';elementos.assumirTurno.value=t.turno;elementos.dialogAssumir.returnValue='assumir';elementos.dialogAssumir.onclose()}
+ postar=async()=>{consulta=async()=>({trabalhos:[{...t,dias_pendente:2}]});return {novo:false,trabalho:{...t,dias_pendente:2}}}
+ await elementos.assumirCorteSelecionado.onclick()
+ assert.equal(avisos.at(-1)[1],'atencao');assert.match(avisos.at(-1)[0],/17\/11\/2026.*TESTE/);assert.equal(avisos.at(-1)[2],'Produção anterior pendente')
+ assert.equal(elementos.assumirCorteSelecionado.hidden,true)
 })

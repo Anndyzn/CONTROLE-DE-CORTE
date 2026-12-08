@@ -54,7 +54,7 @@ el('adicionarPecaManual').addEventListener('click',()=>{if(!enviando)pecas.adici
 el('produtoManual').addEventListener('input',()=>{
   clearTimeout(timer);const seq=++sugestao,termo=el('produtoManual').value.trim()
   if(termo.length<2){el('nomesProdutosManual').replaceChildren();return}
-  timer=setTimeout(async()=>{try{const d=await apiGet('/admin/nomenclaturas?tipo=cortes&busca='+encodeURIComponent(termo));if(seq!==sugestao)return;el('nomesProdutosManual').replaceChildren(...d.nomes.map(n=>{const o=document.createElement('option');o.value=n.nome;return o}))}catch{}},250)
+  timer=setTimeout(async()=>{try{const d=await apiGet('/nomenclaturas/sugestoes?tipo=cortes&busca='+encodeURIComponent(termo));if(seq!==sugestao)return;el('nomesProdutosManual').replaceChildren(...d.nomes.map(n=>{const o=document.createElement('option');o.value=n.nome;return o}))}catch{}},250)
 })
 el('formManual').addEventListener('submit',async e=>{
   e.preventDefault();if(enviando)return

@@ -38,13 +38,23 @@ export function inicializarAvisosSistema(){
     const p=preferencias(),fila=ativos().filter(a=>!p.fechados[a.id]),a=fila[0]
     if(!a){esconder();return}
     if(document.visibilityState==='hidden')return
-    const conteudo=JSON.stringify([a.titulo,a.mensagem,a.som,a.horario,fila.length])
+    const conteudo=JSON.stringify([a.titulo,a.mensagem,a.som,a.horario,a.trabalhos,fila.length])
     if(aviso&&idExibido===a.id&&conteudoExibido===conteudo&&!forcar){tocar(a);return}
     esconder();idExibido=a.id;conteudoExibido=conteudo
     aviso=criar('aside');aviso.className='lembrete-turno';aviso.setAttribute('role','status');aviso.setAttribute('aria-live','polite')
     if(simulacao){const legenda=criar('small','SIMULAÇÃO · somente neste computador');legenda.className='lembrete-turno-simulacao';aviso.append(legenda)}
     if(fila.length>1)aviso.append(criar('small',`${fila.length} avisos para conferir`))
     aviso.append(criar('strong',a.tipo==='turno'?`${a.titulo} ${a.horario}`:a.titulo),criar('p',a.mensagem))
+    if(a.tipo==='expediente'&&Array.isArray(a.trabalhos)){
+      const lista=criar('ul');lista.className='lembrete-expediente-lista'
+      for(const t of a.trabalhos){
+        if(!Number.isSafeInteger(Number(t.numero_corte))||Number(t.numero_corte)<=0)continue
+        const item=criar('li'),descricao=criar('span',`${t.mesa} · Corte ${t.numero_corte} · ${t.operador} · ${String(t.data).split('-').reverse().join('/')}`)
+        const link=criar('a','Abrir lançamento');link.href=`index.html?corte=${encodeURIComponent(t.numero_corte)}`;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',`Abrir lançamento do corte ${t.numero_corte} em uma nova aba`)
+        item.append(descricao,link);lista.append(item)
+      }
+      aviso.append(lista)
+    }
     const acoes=criar('div');acoes.className='lembrete-turno-acoes'
     if(a.tipo==='turno'){
       const ver=criar('a','Ver mesas');ver.href='index.html#painelMesas'

@@ -10,6 +10,8 @@ export function exigeAdmin(metodo: string, caminho: string) {
   if (['GET', 'HEAD'].includes(metodo)) return false
   const rotasEquipe: [string, RegExp][] = [
     ['POST', /^\/solicitacoes-correcao$/],
+    ['POST', /^\/manuais-corte(?:\/\d+\/duplicar)?$/],
+    ['PUT', /^\/manuais-corte\/\d+$/],
     ['POST', /^\/(?:cortes|producao|itens-corte(?:\/lote)?|tecidos-defeitos(?:\/resolver-lote)?)$/],
     ['POST', /^\/cortes\/\d+\/(?:trabalhos|finalizar-itens)$/],
     ['PUT', /^\/cortes\/\d+\/trabalhos\/\d+\/horario$/],

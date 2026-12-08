@@ -54,3 +54,14 @@ test('storage bloqueado mantém a dispensa em memória e simulação não marca 
   const b=ambiente({simulacao:true});b.iniciar();await proximo();assert.match(b.body.children[0].children[0].textContent,/SIMULA/)
   botao(b,'Fechar').events.click();await b.tick();assert.equal(b.body.children.length,0);assert.equal(b.storage.size,0)
 })
+
+test('fim do expediente lista cortes com links seguros e desaparece ao concluir as pendencias',async()=>{
+ const a=ambiente(),fim={...aviso('expediente:2026-12-02:0','expediente'),trabalhos:[{id:3,numero_corte:962,mesa:'MESA 1',operador:'<b>ANA</b>',data:'2026-12-01'}]}
+ a.dados(resposta([fim]));a.iniciar();await proximo()
+ const todos=e=>[e,...e.children.flatMap(todos)],link=todos(a.body).find(e=>e.textContent==='Abrir lançamento')
+ assert.equal(link.href,'index.html?corte=962');assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');assert.equal(a.toques,1)
+ assert.ok(todos(a.body).some(e=>e.textContent.includes('<b>ANA</b>')))
+ await a.tick();assert.equal(a.toques,1)
+ a.dados(resposta([{...fim,trabalhos:[{...fim.trabalhos[0],numero_corte:963}]}]));await a.tick();assert.equal(todos(a.body).find(e=>e.textContent==='Abrir lançamento').href,'index.html?corte=963');assert.equal(a.toques,1)
+ a.dados(resposta([]));await a.tick();assert.equal(a.body.children.length,0)
+})

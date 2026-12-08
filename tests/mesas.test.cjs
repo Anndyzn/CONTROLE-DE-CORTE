@@ -46,7 +46,7 @@ test('trabalho de hoje não substitui a data da última produção',()=>{
 
 test('início de ontem sinaliza produção pendente sem afirmar que há trabalho hoje',()=>{
  modulo.atualizarOcupacaoMesas([{numero:929,mesa:'MESA 1',produto:'TESTE',trabalho_hoje:[],trabalhos_pendentes_anteriores:[{operador:'ANA',turno:'1º TURNO',data:'2026-11-17',hora_inicio:'08:10',dias_pendente:1}],ultima_producao:null}])
- assert.match(elementos.painelMesas.textContent,/Produção ainda não lançada/)
+ assert.match(elementos.painelMesas.textContent,/Produção anterior pendente/)
  assert.match(elementos.painelMesas.textContent,/ANA.*ontem às 08:10/)
  assert.doesNotMatch(elementos.painelMesas.textContent,/Em trabalho hoje/)
  assert.doesNotMatch(elementos.painelMesas.children[0].className,/mesa-em-trabalho/)
@@ -321,4 +321,17 @@ test('horário usa Brasília, só muda em uma consulta bem-sucedida e falha impe
   modulo.atualizarOcupacaoMesas([],new Date('2026-10-21T11:45:00Z'))
   assert.match(elementos.ultimaAtualizacaoMesas.textContent,/08:45/)
   assert.doesNotMatch(elementos.ultimaAtualizacaoMesas.className,/antiga/)
+})
+
+test('pendencia anterior tem prioridade sobre trabalho de hoje e abre a producao certa',async()=>{
+ let aberto=null
+ modulo.inicializarControleMesas({assumirTrabalho:async()=>{},abrirCorte:async n=>aberto=n})
+ const corte={numero:929,mesa:'MESA 1',produto:'TESTE',trabalho_hoje:[{operador:'JOAO',turno:'1 TURNO',hora_inicio:'06:00'}],trabalhos_pendentes_anteriores:[{operador:'ANA',turno:'2 TURNO',data:'2026-11-17',hora_inicio:'08:10',dias_pendente:1}],ultima_producao:null}
+ modulo.atualizarOcupacaoMesas([corte])
+ const card=elementos.painelMesas.children[0],item=card.children[1].children[0]
+ assert.match(card.className,/mesa-com-pendencia/);assert.equal(card.children[0].children[1].textContent,'Produção pendente')
+ assert.match(card.textContent,/ANA.*ontem.*JOAO/s);assert.doesNotMatch(card.textContent,/Assumir hoje/)
+ const abrir=item.children.find(e=>e.tag==='button');assert.equal(abrir.textContent,'Lançar produção anterior');await abrir.events.click();assert.equal(aberto,929)
+ modulo.atualizarOcupacaoMesas([{...corte,trabalhos_pendentes_anteriores:[]}])
+ assert.doesNotMatch(elementos.painelMesas.children[0].className,/mesa-com-pendencia/);assert.doesNotMatch(elementos.painelMesas.textContent,/produção anterior/)
 })
