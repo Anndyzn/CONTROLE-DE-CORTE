@@ -1,3 +1,4 @@
+import {atualizarEtapaTrabalho} from './risco-ui.js'
 import { apiGet, apiPost } from "../../core/api.js"
 import { mostrarToast } from "../../core/ui.js"
 import { confirmarAcao } from "../../core/confirmacao.js"
@@ -45,6 +46,7 @@ export function limparTrabalho(){
     fixos.forEach(id=>{campo(id).disabled=bloqueado})
   }
   selecionado=null
+  atualizarEtapaTrabalho(null)
   campo("secaoProducao").classList.remove("producao-vinculada","aguardando-inicio")
   campo("trabalhoSelecionado").hidden=true
   const acoes = campo("acoesInicioConfirmado"); if(acoes)acoes.open=false
@@ -62,6 +64,7 @@ function mostrarInicio(){
   if(anterior)campo("trabalhoInicioHorario").textContent=`Produção de ${t.dias_pendente===1?'ontem':dataBr(t.data)} pendente. Início: ${dataBr(t.data)} às ${t.hora_inicio}. Informe o término real e a folha final antes de assumir novamente.`
   campo("usarInicioTrabalho").textContent=anterior?"Lançar esta produção pendente":"Usar meu horário de início"
   campo("corrigirInicioTrabalho").textContent="Corrigir início"
+  atualizarEtapaTrabalho(t)
 }
 
 async function confirmarInicio(){
@@ -96,6 +99,7 @@ function preencherTrabalho(t,{dia=t.data,hora=t.hora_inicio,preservar=false,corr
   campo("trabalhoSelecionadoResumo").textContent=`${t.operador} · ${t.mesa} · ${t.turno} · ${dataBr(dia)} às ${hora}`
   campo("trabalhoSelecionado").hidden=false
   const acoes = campo("acoesInicioConfirmado"); if(acoes)acoes.open=false
+  atualizarEtapaTrabalho(t,true)
   campo("horaFim").focus()
 }
 
@@ -185,6 +189,13 @@ async function assumir(corte){
   turno.replaceChildren(...[...campo("turno").options].map(o=>o.cloneNode(true)))
   campo("assumirOutro").value="";campo("assumirOutro").hidden=true;campo("assumirOutro").required=false
   sugerirUltimoInicio(operador,turno)
+  if(campo("assumirAtividade")){
+    try{
+      const estado=await apiGet(`/cortes/${corte.numero}/trabalhos`)
+      campo("assumirAtividade").value=estado.atividade_atual||"CORTE"
+      campo("assumirAtividade").closest('.form-group').hidden=!!estado.atividade_atual
+    }catch(e){mostrarToast(e.message,"erro","Não foi possível consultar a etapa");return}
+  }
   campo("assumirInicioReal").checked=false;campo("assumirCamposReais").hidden=true
   for(const id of ["assumirDataReal","assumirHoraReal"]){campo(id).value="";campo(id).required=false}
   operador.onchange=()=>{campo("assumirOutro").hidden=operador.value!=="OUTRO";campo("assumirOutro").required=operador.value==="OUTRO"}
@@ -193,6 +204,7 @@ async function assumir(corte){
   try{
     const dadosInicio={
       operador:operador.value==="OUTRO"?campo("assumirOutro").value:operador.value,turno:turno.value,
+      ...(campo("assumirAtividade")?{atividade:campo("assumirAtividade").value}:{}),
       ...(campo("assumirInicioReal").checked?{inicio_real:{data:campo("assumirDataReal").value,hora_inicio:campo("assumirHoraReal").value}}:{})
     }
     const r=await apiPost(`/cortes/${corte.numero}/trabalhos`,dadosInicio)

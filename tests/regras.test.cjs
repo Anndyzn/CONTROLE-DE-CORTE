@@ -6,7 +6,7 @@ const { periodoResumo } = require('../dist/utils/periodo-resumo')
 // Banco em memória: estes testes nunca carregam credenciais nem escrevem no banco real.
 let banco
 const tabelas = {
-  producao: ['data', 'numero_corte', 'turno', 'operador', 'folha_inicio', 'folha_parou', 'status', 'hora_inicio', 'hora_fim'],
+  producao: ['data', 'numero_corte', 'turno', 'operador', 'folha_inicio', 'folha_parou', 'status', 'hora_inicio', 'hora_fim', 'atividade'],
   itens_corte: ['numero_corte', 'modelo', 'cor', 'tecido', 'metragem_usada', 'sobra_metros', 'perda_metros', 'metros_faltantes', 'quantidade_pecas'],
   cortes: ['numero', 'produto', 'mesa']
 }
@@ -75,7 +75,7 @@ async function consultar(sql, valores = [], desfazer = []) {
     return { rows: producoesDoCorte(valores[0]).slice(0, 1) }
   }
   if(query.startsWith("SELECT id FROM trabalhos_corte"))return {rows:[]}
-  if(query.startsWith("SELECT id, TO_CHAR(data"))return {rows:producoesDoCorte(valores[0]).filter(p=>p.data===valores[1]&&normalizarMesa(p.turno)===valores[2]&&normalizarMesa(p.operador)===valores[3]).slice(0,10)}
+  if(query.startsWith("SELECT id, TO_CHAR(data"))return {rows:producoesDoCorte(valores[0]).filter(p=>p.data===valores[1]&&normalizarMesa(p.turno)===valores[2]&&normalizarMesa(p.operador)===valores[3]&&(p.atividade??'CORTE')===(valores[4]??'CORTE')).slice(0,10)}
   if (/SELECT id, numero_corte FROM producao WHERE id/.test(query)) {
     return { rows: banco.producao.filter(p => BigInt(p.id) === BigInt(valores[0])) }
   }

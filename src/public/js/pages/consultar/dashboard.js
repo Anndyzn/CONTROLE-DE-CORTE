@@ -142,6 +142,10 @@ export async function carregarDashboardCorte(numeroCorte, {aindaAtual = () => tr
       )
 
 
+    const minutosRisco=historico.filter(p=>p.atividade==='RISCO').reduce((s,p)=>s+calcularMinutos(p.hora_inicio,p.hora_fim),0)
+    const tempoAtividades=document.getElementById('tempoAtividades')
+    if(tempoAtividades)tempoAtividades.textContent=`Risco: ${formatarMinutos(minutosRisco)} · Corte: ${formatarMinutos(tempoTotalMinutos-minutosRisco)}`
+
     const totalPecas =
       itens.reduce(
         (total, item) =>

@@ -51,7 +51,7 @@ function previaUltimaProducao(corte) {
   if(Array.isArray(corte.trabalho_hoje)&&corte.trabalho_hoje.length){
     previa.className+=" mesa-previa-em-trabalho"
     const trabalho=document.createElement("div");trabalho.className="mesa-trabalho-hoje"
-    const status=document.createElement("strong");status.textContent="Em trabalho hoje"
+    const status=document.createElement("strong");status.textContent=corte.trabalho_hoje.every(t=>t.atividade==='RISCO')?"Preparando risco":"Em trabalho hoje"
     trabalho.append(status)
     for(const inicio of corte.trabalho_hoje){const pessoa=document.createElement("span");pessoa.textContent=`${inicio.operador} · ${inicio.turno} · desde ${inicio.hora_inicio}`;trabalho.append(pessoa)}
     previa.append(trabalho)
@@ -102,7 +102,8 @@ function previaUltimaProducao(corte) {
   } else detalhe("Data", "Não informada")
   if (producao.turno) detalhe("Turno", String(producao.turno))
   detalhe("Operador", String(producao.operador || "Não informado"))
-  detalhe("Folhas", `${producao.folha_inicio ?? "—"} → ${producao.folha_parou ?? "—"}`)
+  if(producao.atividade==='RISCO'){titulo.textContent="Última atividade";detalhe("Atividade","Preparação do risco")}
+  else detalhe("Folhas", `${producao.folha_inicio ?? "—"} → ${producao.folha_parou ?? "—"}`)
   previa.append(dados)
   return previa
 }
@@ -167,6 +168,7 @@ function renderizarPainelMesas() {
     const card = document.createElement("article")
     card.className = `mesa-card mesa-${situacao}`
     const trabalhandoHoje=ocupantes.some(c=>Array.isArray(c.trabalho_hoje)&&c.trabalho_hoje.length>0)
+    const preparandoRisco=ocupantes.some(c=>c.trabalho_hoje?.length&&c.trabalho_hoje.every(t=>t.atividade==='RISCO'))
     const producaoAnteriorPendente=ocupantes.some(c=>c.trabalhos_pendentes_anteriores?.length>0)
     if(trabalhandoHoje)card.className+=' mesa-em-trabalho'
     if(producaoAnteriorPendente)card.className+=' mesa-com-pendencia'
@@ -177,7 +179,7 @@ function renderizarPainelMesas() {
     const status = document.createElement("span")
     status.className = "mesa-situacao"
     status.textContent = !consultaConcluida ? erroConsulta ? "Indisponível" : "Consultando"
-      : producaoAnteriorPendente ? "Produção pendente" : trabalhandoHoje ? "Em trabalho" : ocupantes.length ? "Ocupada" : "Livre"
+      : producaoAnteriorPendente ? "Produção pendente" : preparandoRisco ? "Preparando risco" : trabalhandoHoje ? "Em trabalho" : ocupantes.length ? "Ocupada" : "Livre"
     cabecalho.append(titulo, status)
     card.append(cabecalho)
 
@@ -198,8 +200,10 @@ function renderizarPainelMesas() {
           assumir.setAttribute("aria-label",`Assumir o trabalho no corte ${corte.numero} da ${mesa} hoje`)
           item.append(assumir)
         }
+        const riscoHoje=corte.trabalho_hoje?.some(t=>t.atividade==='RISCO')&&!corte.trabalhos_pendentes_anteriores?.length
+        if(riscoHoje&&acoesMesas.comecarCorte)item.append(botaoAcaoMesa("Começar corte",()=>acoesMesas.comecarCorte(corte),true))
         if (acoesMesas.abrirCorte) {
-          const rotulo = corte.trabalhos_pendentes_anteriores?.length ? "Lançar produção anterior" : iniciado ? "Concluir trabalho" : "Abrir corte"
+          const rotulo = corte.trabalhos_pendentes_anteriores?.length ? "Lançar produção anterior" : riscoHoje ? "Concluir turno (risco)" : iniciado ? "Concluir trabalho" : "Abrir corte"
           const abrir = botaoAcaoMesa(rotulo, () => acoesMesas.abrirCorte(corte.numero), true)
           if (!iniciado && acoesMesas.assumirTrabalho) abrir.className += " btn-secondary mesa-abrir"
           abrir.setAttribute("aria-label", `${rotulo} · corte ${corte.numero} da ${mesa}`)

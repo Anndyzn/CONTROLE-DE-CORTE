@@ -14,6 +14,7 @@ export async function atualizarVinculosPIs(numero, itens, linhas, {aindaAtual = 
   ultimoContexto = itens.length ? {numero, itens, linhas, aindaAtual} : null
   const resumo = document.getElementById("resumoVinculosPIs")
   if (!resumo) return
+  resumo.hidden=!itens.length
   if (!itens.length) { resumo.textContent = "Cadastre os PIs para consultar seus vínculos com o Sankhya."; return }
   resumo.textContent = "Consultando os produtos Sankhya vinculados aos PIs..."
   const estados = itens.map((item, indice) => {

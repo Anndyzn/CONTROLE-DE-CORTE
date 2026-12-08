@@ -31,7 +31,7 @@ beforeEach(async()=>{
 })
 function fill(cor='BRANCO'){
  const row=els.linhasGradePis.children.at(-1)
- const inputs=row.querySelectorAll('input');inputs[0].value=cor;inputs[1].value='0';inputs[5].value='22';inputs[0].events.input()
+ const inputs=Object.fromEntries(row.querySelectorAll('input').map(i=>[i.name,i]));inputs.cor.value=cor;inputs.metragem_usada.value='0';inputs.quantidade_pecas.value='22';inputs.cor.events.input()
 }
 test('validates mandatory values, accepts zero consumption and rejects duplicate colors',()=>{
  const row={cor:' branco ',metragem_usada:0,quantidade_pecas:22}
@@ -51,6 +51,19 @@ test('changing the cut while reviewing never submits the previous rows',async()=
  fill();confirm=async()=>{els.numeroCorteSelecionado.textContent='951';els.numeroCorte.value='951';observer();return true}
  await els.salvarGradePis.events.click();assert.equal(requests.length,0)
  assert.equal(els.gradePis.dataset.pendente,'false')
+})
+
+test('optional consumption details survive a draft and are sent even when collapsed',async()=>{
+ fill()
+ const row=els.linhasGradePis.children[0],inputs=Object.fromEntries(row.querySelectorAll('input').map(i=>[i.name,i]))
+ const details=row.querySelector('details');assert.equal(details.querySelector('summary').textContent,'Mais detalhes')
+ inputs.sobra_metros.value='2.5';inputs.perda_metros.value='1';inputs.metros_faltantes.value='3';inputs.sobra_metros.events.input()
+ assert.equal(details.querySelector('summary').textContent,'Detalhes preenchidos')
+ els.numeroCorteSelecionado.textContent='951';els.numeroCorte.value='951';observer()
+ els.numeroCorteSelecionado.textContent='950';els.numeroCorte.value='950';observer();els.restaurarGradePis.events.click()
+ assert.equal(els.linhasGradePis.children[0].querySelector('summary').textContent,'Detalhes preenchidos')
+ confirm=async()=>true;await els.salvarGradePis.events.click()
+ assert.equal(requests[0].b.itens[0].sobra_metros,2.5);assert.equal(requests[0].b.itens[0].perda_metros,1);assert.equal(requests[0].b.itens[0].metros_faltantes,3)
 })
 
 test('draft colors belong to their cut and are restored only when requested',()=>{

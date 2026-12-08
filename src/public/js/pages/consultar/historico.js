@@ -45,7 +45,7 @@ export async function carregarHistoricoConsulta(numeroCorte, {aindaAtual = () =>
       linha.innerHTML = `
         <td>${formatarData(item.data)}</td>
 
-        <td>${maiusculo(item.turno)}</td>
+        <td>${maiusculo(item.turno)}<small class="historico-atividade">${item.atividade==='RISCO'?'Preparação do risco':'Corte'}</small></td>
 
         <td>${maiusculo(item.operador)}</td>
 

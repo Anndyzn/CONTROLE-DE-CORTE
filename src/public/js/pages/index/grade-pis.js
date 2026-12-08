@@ -48,14 +48,25 @@ export function inicializarGradePis() {
   function adicionar(linha={}){
     if(lista.children.length>=50){estado.textContent="Limite de 50 cores por envio.";return}
     const tr=document.createElement("tr")
+    const inputs={}
     campos.forEach((campo,i)=>{
-      const td=document.createElement("td"),input=document.createElement("input")
+      const input=document.createElement("input")
       input.name=campo;input.type=i===0?"text":"number";input.value=linha[campo]??""
       input.setAttribute("aria-label",`${["Cor","Metragem","Sobra","Perda","Metros faltantes","Peças"][i]} da linha ${lista.children.length+1}`)
       if(i===0){input.setAttribute("list","coresGradePis");input.placeholder="Digite a cor"}
       else {input.min="0";input.step="any";input.placeholder=i===1||i===5?"Obrigatório":"0"}
-      input.addEventListener("input",guardar);td.append(input);tr.append(td)
+      input.addEventListener("input",()=>{atualizarDetalhes();guardar()});inputs[campo]=input
     })
+    for(const campo of ['cor','metragem_usada','quantidade_pecas']){
+      const td=document.createElement('td');td.append(inputs[campo]);tr.append(td)
+    }
+    const celula=document.createElement('td'),detalhes=document.createElement('details'),resumo=document.createElement('summary'),grupo=document.createElement('div')
+    detalhes.className='pi-cor-detalhes';grupo.className='pi-cor-detalhes-campos'
+    function atualizarDetalhes(){resumo.textContent=campos.slice(2,5).some(c=>Number(inputs[c]?.value||0)!==0)?'Detalhes preenchidos':'Mais detalhes'}
+    for(const [campo,nome] of [['sobra_metros','Sobra (m)'],['perda_metros','Perda (m)'],['metros_faltantes','Faltantes (m)']]){
+      const label=document.createElement('label'),texto=document.createElement('span');texto.textContent=nome;label.append(texto,inputs[campo]);grupo.append(label)
+    }
+    atualizarDetalhes();detalhes.append(resumo,grupo);celula.append(detalhes);tr.append(celula)
     const td=document.createElement("td"),remover=document.createElement("button")
     remover.type="button";remover.textContent="Remover";remover.className="btn-secondary"
     remover.addEventListener("click",()=>{tr.remove();if(!lista.children.length)adicionar();guardar()})
@@ -102,11 +113,11 @@ export function inicializarGradePis() {
     const corte=numero
     if(!corte||String(el("numeroCorte").value)!==corte){estado.textContent="Selecione o corte novamente antes de salvar.";return}
     const invalido=[...lista.querySelectorAll("input")].find(c=>c.checkValidity?.()===false)
-    if(invalido){invalido.reportValidity();return}
+    if(invalido){const detalhes=invalido.closest?.('details');if(detalhes)detalhes.open=true;invalido.reportValidity();return}
     let itens
     try {itens=validarLinhasGrade(dados(),produto(),tecido())}catch(e){estado.textContent=e.message;return}
     ocupado=true;grade.dataset.ocupado="true"
-    const controles=[...form.querySelectorAll("input,select,button")],bloqueios=controles.map(c=>c.disabled)
+    const controles=[...form.querySelectorAll("input,select,button"),el('finalizarItensCorte')].filter(Boolean),bloqueios=controles.map(c=>c.disabled)
     controles.forEach(c=>c.disabled=true)
     const versao=versaoRascunho("item",corte)
     try {

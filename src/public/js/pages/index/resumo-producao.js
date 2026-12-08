@@ -7,7 +7,7 @@ export function montarResumoProducao(dados) {
   return {
     linha: `${dados.operador || 'operador pendente'} · ${dados.mesa || 'mesa pendente'} · ${inicio} → ${fim}${diaSeguinte ? ' (dia seguinte)' : ''}`,
     detalhe: `Corte ${dados.numero || '—'} · ${dia} · ${dados.turno || 'turno pendente'} · Folhas ${folha(dados.folhaInicio)} → ${folha(dados.folhaFim)}`,
-    situacao: dados.status === 'FINALIZADO' ? 'Vai finalizar o corte. Depois, cadastre e confirme os PIs.' : dados.status === 'EM PRODUÇÃO' ? 'O corte continua em produção.' : 'Selecione a situação do corte.'
+    situacao: dados.atividade==='RISCO'?'Vai concluir o turno de preparação do risco. O corte continua aberto.':dados.status === 'FINALIZADO' ? 'Vai finalizar o corte. Depois, cadastre e confirme os PIs.' : dados.status === 'EM PRODUÇÃO' ? 'O corte continua em produção.' : 'Selecione a situação do corte.'
   }
 }
 
@@ -23,7 +23,7 @@ export function inicializarResumoProducao() {
     painel.hidden = !secao.classList.contains('producao-vinculada') || secao.classList.contains('aguardando-inicio') || secao.hidden
     if (painel.hidden) return
     const resumo = montarResumoProducao({
-      numero: texto('numeroCorteSelecionado'), mesa: texto('mesa'), data: valor('data'), turno: valor('turno'),
+      atividade:secao.dataset.atividade,numero: texto('numeroCorteSelecionado'), mesa: texto('mesa'), data: valor('data'), turno: valor('turno'),
       operador: valor('operador') === 'OUTRO' ? valor('operadorOutro').trim() : valor('operador'),
       horaInicio: valor('horaInicio'), horaFim: valor('horaFim'), folhaInicio: valor('folhaInicio'), folhaFim: valor('folhaParouInput'), status: valor('statusProducao')
     })

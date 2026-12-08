@@ -44,6 +44,14 @@ export async function carregarItensCorte(numeroCorte, {aindaAtual = () => true} 
 
     const itensFinalizados =
       finalizacao.itens_finalizados === 1
+    const resumoSalvos=document.getElementById('resumoItensSalvos')
+    if(resumoSalvos){
+      const cores=new Set(itens.map(i=>String(i.cor||'').trim().toUpperCase())).size
+      const pecas=itens.reduce((n,i)=>n+Number(i.quantidade_pecas||0),0)
+      resumoSalvos.textContent=itens.length?`${cores} ${cores===1?'cor':'cores'} · ${formatarQuantidade(pecas)} peças`:''
+    }
+    const rodape=document.getElementById('confirmacaoPisRodape')
+    if(rodape)rodape.hidden=itensFinalizados||!itens.length
     const proxima=document.getElementById("proximaEtapaPis")
     if(proxima)proxima.hidden=!itensFinalizados
     const link=document.getElementById("abrirSankhyaPis")

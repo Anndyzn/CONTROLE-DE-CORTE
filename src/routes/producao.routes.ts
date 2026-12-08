@@ -6,6 +6,7 @@ import { executarAlteracaoProducao } from "../services/alteracao-producao"
 import { ErroMesaOcupada } from "../services/mesa-disponivel"
 import { conferirDuplicidadeProducao, ErroProducaoSemelhante } from "../services/duplicidade-producao"
 import { conferirInicioReal } from "../services/trabalho-corte"
+import {validarLancamentoAtividade} from '../services/atividade-trabalho'
 import {contextoAcesso} from '../services/contexto-acesso'
 
 const router = Router()
@@ -32,6 +33,8 @@ router.post("/producao", async (req, res) => {
 
   try {
     const resultado = await executarNoCorte(Number(numero_corte), async (client, corte) => {
+      let atividade='CORTE'
+      if(req.body.trabalho_id===undefined&&(await client.query("SELECT id FROM trabalhos_corte WHERE numero_corte=$1 AND status='EM_TRABALHO' AND atividade='RISCO' LIMIT 1",[numero_corte])).rows.length)throw new ErroRegra(412,'Confirme o trabalho de preparação do risco antes de registrar este lançamento.')
       let trabalhoId:number|null=null
       let inicioReal:Date|null=null
       if(req.body.trabalho_id!==undefined){
@@ -47,6 +50,8 @@ router.post("/producao", async (req, res) => {
         if((!inicioReal&&(data!==t.dia||hora_inicio!==t.inicio))||turno!==t.turno||operador!==t.operador||!hora_fim)throw new ErroRegra(400,"Mantenha os dados do início registrado ou informe o início real, e preencha a hora do término.")
         const base=await client.query("SELECT id,folha_parou FROM producao WHERE numero_corte=$1 ORDER BY id DESC LIMIT 1",[numero_corte])
         if(String(req.body.producao_base_id??"")!==String(base.rows[0]?.id??"")||Number(folha_inicio)!==Number(base.rows[0]?.folha_parou??0))throw new ErroRegra(412,"A produção deste corte mudou. Selecione novamente o trabalho para conferir a folha inicial.")
+        atividade=t.atividade??'CORTE'
+        validarLancamentoAtividade(atividade,req.body)
         trabalhoId=Number(t.id)
       }
       const ultima = await client.query(
@@ -62,21 +67,21 @@ router.post("/producao", async (req, res) => {
         const pendentes=await client.query("SELECT id FROM trabalhos_corte WHERE numero_corte=$1 AND status='EM_TRABALHO' AND ($2::bigint IS NULL OR id<>$2) LIMIT 1",[numero_corte,trabalhoId])
         if(pendentes.rows.length)throw new ErroRegra(412,"Há outro início de trabalho sem produção lançada. Conclua esse lançamento antes de finalizar o corte.")
       }
-      await conferirDuplicidadeProducao(client,req.body,req.body.confirmacao_duplicidade)
+      await conferirDuplicidadeProducao(client,{...req.body,atividade},req.body.confirmacao_duplicidade)
 
       const inserida = await client.query(
         `
         INSERT INTO producao (
           data, numero_corte, turno, operador, folha_inicio,
-          folha_parou, status, hora_inicio, hora_fim
+          folha_parou, status, hora_inicio, hora_fim, atividade
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         RETURNING *
         `,
         [
           data, Number(numero_corte), turno, operador,
           Number(folha_inicio), Number(folha_parou), status,
-          hora_inicio || null, hora_fim || null
+          hora_inicio || null, hora_fim || null, atividade
         ]
       )
       if(trabalhoId!==null)await client.query(`UPDATE trabalhos_corte SET status='LANCADO',producao_id=$1,

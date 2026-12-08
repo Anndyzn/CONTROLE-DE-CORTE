@@ -50,7 +50,7 @@ export function inicializarAvisosSistema(){
       const lista=criar('ul');lista.className='lembrete-expediente-lista'
       for(const t of a.trabalhos){
         if(!Number.isSafeInteger(Number(t.numero_corte))||Number(t.numero_corte)<=0)continue
-        const item=criar('li'),descricao=criar('span',`${t.mesa} · Corte ${t.numero_corte} · ${t.operador} · ${String(t.data).split('-').reverse().join('/')}`)
+        const item=criar('li'),descricao=criar('span',`${t.mesa} · Corte ${t.numero_corte} · ${t.operador}${t.atividade==='RISCO'?' · Preparando risco':''} · ${String(t.data).split('-').reverse().join('/')}`)
         const link=criar('a','Abrir lançamento');link.href=`index.html?corte=${encodeURIComponent(t.numero_corte)}`;link.setAttribute('aria-label',`Abrir lançamento do corte ${t.numero_corte} nesta aba`)
         link.addEventListener('click',async e=>{
           if(!abrirCorteAviso||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return

@@ -108,3 +108,60 @@ body.app-layout .mesa-card.mesa-com-pendencia {border-top-color:#d68a12;backgrou
 .mesa-com-pendencia .mesa-situacao {background:#fff0cd;color:#885400}
 .mesa-com-pendencia .mesa-trabalho-pendente {border-left:3px solid #d68a12}
 .inicio-anterior-pendente {background:#fff8e9;border:1px solid #e8c786;border-left:4px solid #d68a12;border-radius:12px;padding:16px}
+
+.atividade-trabalho {padding:10px 12px;background:#eef4ff;border-left:3px solid #4678bb;border-radius:8px;font-size:13px;font-weight:600}
+.historico-atividade {display:block;font-size:11px;color:#55708c;margin-top:4px}
+
+/* PIs: dados principais primeiro, consumos adicionais sob demanda. */
+body.app-layout .grade-pis table {min-width:740px;table-layout:fixed}
+body.app-layout .grade-pis th:first-child {width:25%}
+body.app-layout .grade-pis th:nth-child(2) {width:15%}
+body.app-layout .grade-pis th:nth-child(3) {width:12%}
+body.app-layout .grade-pis th:nth-child(4) {width:34%}
+body.app-layout .grade-pis th:last-child {width:14%;color:#fff}
+body.app-layout .grade-pis td {vertical-align:top}
+body.app-layout .grade-pis td input {min-width:0;height:42px}
+body.app-layout .grade-pis .pi-cor-detalhes {padding:0;border:0;background:transparent}
+.pi-cor-detalhes summary {cursor:pointer;color:#285c9b;line-height:42px;font-size:12px;font-weight:600}
+.pi-cor-detalhes-campos {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:5px 0}
+.pi-cor-detalhes-campos label {display:grid;gap:6px;min-width:0;font-size:11px;color:#5a718e}
+body.app-layout .grade-pis .pi-cor-detalhes-campos input {padding:8px;text-align:right}
+.pis-salvos-cabecalho {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding-top:20px;border-top:1px solid #dce5ef}
+.pis-salvos-cabecalho h3 {margin:0;font-size:15px}
+.pis-salvos-cabecalho span {font-size:12px;font-weight:600;color:#44648a}
+.pis-confirmacao-rodape {display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:18px;padding:15px 18px;border:1px solid #d5e2f1;background:#f5f8fc;border-radius:10px}
+.pis-confirmacao-rodape p {margin:0;font-size:12px;color:#59718f}
+.pis-confirmacao-rodape[hidden],#resumoVinculosPIs[hidden] {display:none}
+body.app-layout .pis-confirmacao-rodape button {margin:0;min-width:160px}
+body.app-layout #formItensCorte.modo-grade .pi-acoes {display:none}
+body.app-layout #blocoItensCorte .table-wrap thead th:last-child {color:#fff}
+
+/* Conclusão do turno: início em uma faixa, lançamento em uma linha. */
+body.app-layout #secaoProducao.producao-vinculada #painelTrabalhos {
+  padding:14px 16px;background:#f6f9fc;border:1px solid #dce5ef;border-radius:10px;margin-bottom:20px;
+}
+body.app-layout #secaoProducao.producao-vinculada #trabalhoSelecionado > .small-help {display:none}
+body.app-layout #secaoProducao.producao-vinculada .inicio-confirmado-linha {border:0;margin:0;padding:0}
+body.app-layout #secaoProducao.producao-vinculada #trabalhoSelecionadoResumo {margin:5px 0 0;font-size:13px}
+body.app-layout #secaoProducao.producao-vinculada .atividade-trabalho {margin:0 0 12px}
+body.app-layout #secaoProducao.producao-vinculada .producao-grid {
+  display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(90px,.6fr) minmax(140px,1fr) minmax(200px,1.3fr);gap:16px;align-items:start;
+}
+body.app-layout #secaoProducao.producao-vinculada .producao-grid > .form-section:not(.producao-dados-inicio),
+body.app-layout #secaoProducao.producao-vinculada .producao-grid > .form-section > .form-section-grid {display:contents}
+body.app-layout #secaoProducao.producao-vinculada .producao-grid legend {display:none}
+body.app-layout #secaoProducao.producao-vinculada .producao-grid .form-group {min-width:0;margin:0}
+body.app-layout #secaoProducao.producao-vinculada .producao-grid .small-help {display:none}
+body.app-layout #secaoProducao.producao-vinculada .producao-grid input,
+body.app-layout #secaoProducao.producao-vinculada .producao-grid select {width:100%;min-width:0;height:44px}
+body.app-layout #secaoProducao.producao-vinculada #folhaInicio {background:#f1f5f9;color:#627891}
+body.app-layout #secaoProducao.producao-vinculada .producao-actions {margin-top:22px;padding-top:16px;align-items:center}
+body.app-layout #secaoProducao.producao-vinculada .producao-resumo-salvar {border:0;padding:0;background:none}
+body.app-layout #secaoProducao.producao-vinculada :is(.producao-resumo-rotulo,#resumoProducaoLinha,#resumoProducaoDetalhe) {display:none}
+body.app-layout #secaoProducao.producao-vinculada #resumoProducaoSituacao {font-size:12px;color:#586f8b}
+@media(max-width:1000px) {
+ body.app-layout #secaoProducao.producao-vinculada .producao-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:540px) {
+ body.app-layout #secaoProducao.producao-vinculada .producao-grid {grid-template-columns:minmax(0,1fr)}
+}

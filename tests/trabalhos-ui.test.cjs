@@ -25,9 +25,9 @@ beforeEach(async()=>{
  globalThis.document={getElementById:id=>elementos[id],createElement:elemento,querySelector:()=>null}
  globalThis.window={addEventListener(){}}
  globalThis.MutationObserver=class{constructor(fn){observador=fn}observe(){}}
- globalThis.__trabalhosTeste={apiGet:(url)=>url.endsWith('/resumo')?Promise.resolve(resumo):consulta(url),apiPost:(...a)=>postar(...a),mostrarToast:(...args)=>avisos.push(args),confirmarAcao:(...a)=>confirmacao(...a),inicializarControleMesas(){},configurarRascunhoTrabalho:c=>{configRascunho=c},salvarRascunhoGrupo(){},versaoRascunho:()=>null,limparRascunhoGrupo(){},editarInicio:(...a)=>editar(...a),cancelarInicio:(...a)=>cancelar(...a)}
+ globalThis.__trabalhosTeste={atualizarEtapaTrabalho(){},apiGet:(url)=>url.endsWith('/resumo')?Promise.resolve(resumo):consulta(url),apiPost:(...a)=>postar(...a),mostrarToast:(...args)=>avisos.push(args),confirmarAcao:(...a)=>confirmacao(...a),inicializarControleMesas(){},configurarRascunhoTrabalho:c=>{configRascunho=c},salvarRascunhoGrupo(){},versaoRascunho:()=>null,limparRascunhoGrupo(){},editarInicio:(...a)=>editar(...a),cancelarInicio:(...a)=>cancelar(...a)}
  const codigo=fs.readFileSync('src/public/js/pages/index/trabalhos.js','utf8').replace(/^import[^\n]*\n/gm,'')
- modulo=await import(`data:text/javascript;base64,${Buffer.from('const {apiGet,apiPost,mostrarToast,confirmarAcao,inicializarControleMesas,configurarRascunhoTrabalho,salvarRascunhoGrupo,versaoRascunho,limparRascunhoGrupo,editarInicio,cancelarInicio}=globalThis.__trabalhosTeste;\n'+codigo).toString('base64')}#${++seq}`)
+ modulo=await import(`data:text/javascript;base64,${Buffer.from('const {atualizarEtapaTrabalho,apiGet,apiPost,mostrarToast,confirmarAcao,inicializarControleMesas,configurarRascunhoTrabalho,salvarRascunhoGrupo,versaoRascunho,limparRascunhoGrupo,editarInicio,cancelarInicio}=globalThis.__trabalhosTeste;\n'+codigo).toString('base64')}#${++seq}`)
  modulo.inicializarTrabalhos({buscarCorte:async()=>{},carregarCortesEmAndamento:async()=>{}})
 })
 test('concluir mantém o dia e o início originais, atualiza folha e pede o término real',async()=>{
@@ -51,6 +51,18 @@ test('assumir sugere o ultimo operador e turno sem reaproveitar horarios reais',
    elementos.dialogAssumir.returnValue='cancelar';elementos.dialogAssumir.onclose()
  }
  await elementos.assumirCorteSelecionado.onclick();assert.equal(chamadas,0)
+})
+
+test('etapa só é escolhida no primeiro início; próximos turnos herdam risco ou corte',async()=>{
+ const grupo={hidden:false};elementos.assumirAtividade={value:'',closest:()=>grupo}
+ for(const etapa of [null,'RISCO','CORTE']){
+   consulta=async()=>({trabalhos:[],atividade_atual:etapa});await modulo.atualizarTrabalhos()
+   elementos.dialogAssumir.showModal=()=>{
+     assert.equal(grupo.hidden,!!etapa);assert.equal(elementos.assumirAtividade.value,etapa||'CORTE')
+     elementos.dialogAssumir.returnValue='cancelar';elementos.dialogAssumir.onclose()
+   }
+   await elementos.assumirCorteSelecionado.onclick()
+ }
 })
 
 test('outro operador e lembrado somente apos assumir com sucesso',async()=>{

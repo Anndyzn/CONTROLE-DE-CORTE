@@ -80,10 +80,10 @@ export async function gerarRelatorioExcel(dados: DadosRelatorio, filtros: Record
   const data = (titulo: string): Coluna => ({ titulo, largura: 20, formato: "dd/mm/yyyy" })
   const duracao = { titulo: "Tempo de produção", largura: 22, formato: "[h]:mm" }
   const porNumero = new Map(dados.cortes.map(corte => [Number(corte.numero), corte]))
-  const totais = new Map(dados.cortes.map(corte => [Number(corte.numero), { folhas: 0, minutos: 0, pecas: 0, metragem: 0, sobra: 0, perda: 0, faltantes: 0 }]))
+  const totais = new Map(dados.cortes.map(corte => [Number(corte.numero), { folhas: 0, minutos: 0, minutosRisco:0, pecas: 0, metragem: 0, sobra: 0, perda: 0, faltantes: 0 }]))
   for (const p of dados.producao) {
     const total = totais.get(Number(p.numero_corte))
-    if (total) { total.folhas += folhas(p); total.minutos += minutos(p.hora_inicio, p.hora_fim) }
+    if (total) { total.folhas += folhas(p); total.minutos += minutos(p.hora_inicio, p.hora_fim); if(p.atividade==='RISCO')total.minutosRisco+=minutos(p.hora_inicio,p.hora_fim) }
   }
   for (const item of dados.itens) {
     const total = totais.get(Number(item.numero_corte))
@@ -96,18 +96,18 @@ export async function gerarRelatorioExcel(dados: DadosRelatorio, filtros: Record
   }
   aba("Cortes", [inteiro("Corte"), texto("Produto", 42), texto("Mesa", 14), data("Última produção"), texto("Status", 22),
     inteiro("Última folha"), inteiro("Folhas produzidas"), duracao, inteiro("Peças"), decimal("Metragem usada (m)"),
-    decimal("Sobra (m)"), decimal("Perda (m)"), decimal("Metros faltantes (m)"), texto("PIs confirmados", 19)],
+    decimal("Sobra (m)"), decimal("Perda (m)"), decimal("Metros faltantes (m)"), texto("PIs confirmados", 19),{...duracao,titulo:"Tempo de risco"},{...duracao,titulo:"Tempo de corte"}],
     dados.cortes.map(c => {
       const total = totais.get(Number(c.numero))!
       return [numero(c.numero), String(c.produto ?? ""), String(c.mesa ?? ""), dataExcel(c.data), String(c.status ?? "SEM LANÇAMENTO"),
         c.folha_parou == null ? null : numero(c.folha_parou), total.folhas, total.minutos / 1440, total.pecas,
-        total.metragem, total.sobra, total.perda, total.faltantes, Number(c.itens_finalizados) === 1 ? "Sim" : "Não"]
+        total.metragem, total.sobra, total.perda, total.faltantes, Number(c.itens_finalizados) === 1 ? "Sim" : "Não",total.minutosRisco/1440,(total.minutos-total.minutosRisco)/1440]
     }))
   aba("Produção", [inteiro("Corte"), texto("Produto", 42), data("Data"), texto("Turno", 18), texto("Operador", 28),
-    texto("Hora inicial", 16), texto("Hora final", 16), duracao, inteiro("Folha inicial"), inteiro("Folha final"), inteiro("Folhas produzidas"), texto("Status", 22)],
+    texto("Hora inicial", 16), texto("Hora final", 16), duracao, inteiro("Folha inicial"), inteiro("Folha final"), inteiro("Folhas produzidas"), texto("Status", 22),texto("Atividade",26)],
     dados.producao.map(p => [numero(p.numero_corte), String(porNumero.get(Number(p.numero_corte))?.produto ?? ""), dataExcel(p.data),
       String(p.turno ?? ""), String(p.operador ?? ""), String(p.hora_inicio ?? "").slice(0, 5), String(p.hora_fim ?? "").slice(0, 5),
-      minutos(p.hora_inicio, p.hora_fim) / 1440, numero(p.folha_inicio), numero(p.folha_parou), folhas(p), String(p.status ?? "")]))
+      minutos(p.hora_inicio, p.hora_fim) / 1440, numero(p.folha_inicio), numero(p.folha_parou), folhas(p), String(p.status ?? ""),p.atividade==='RISCO'?'Preparação do risco':'Corte']))
   aba("PIs", [inteiro("Corte"), texto("Produto", 42), texto("Modelo", 30), texto("Cor"), texto("Tecido", 30),
     decimal("Metragem usada (m)"), decimal("Sobra (m)"), decimal("Perda (m)"), decimal("Metros faltantes (m)"), inteiro("Quantidade de peças")],
     dados.itens.map(item => [numero(item.numero_corte), String(porNumero.get(Number(item.numero_corte))?.produto ?? ""),

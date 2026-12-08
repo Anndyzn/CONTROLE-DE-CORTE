@@ -21,7 +21,7 @@ export function janelasExpediente(agora:Date) {
 export async function obterLembretesExpediente(agora:Date,som:boolean,consulta:Pick<PoolClient,'query'>=db) {
   const janelas=janelasExpediente(agora)
   if(!janelas.length)return []
-  const r=await consulta.query(`SELECT t.id,t.numero_corte,t.mesa,t.operador,t.turno,
+  const r=await consulta.query(`SELECT t.id,t.numero_corte,t.mesa,t.operador,t.turno,t.atividade,
     TO_CHAR(t.data_trabalho,'YYYY-MM-DD') AS data
     FROM trabalhos_corte t JOIN cortes c ON c.numero=t.numero_corte
     WHERE t.status='EM_TRABALHO' AND t.data_trabalho<=$1::date AND c.itens_finalizados=0

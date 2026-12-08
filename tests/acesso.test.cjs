@@ -23,7 +23,7 @@ test('senhas: salt exclusivo, verificação, tamanho e configuração sem senha 
   assert.throws(()=>carregarCredenciais({AUTH_CREDENTIALS:'{"admin":"senha aberta"}'}))
 })
 test('permissões: equipe mantém operação, admin concentra correções e alterações desconhecidas são negadas',()=>{
-  const permitidos=[['POST','/manuais-corte'],['PUT','/manuais-corte/1'],['POST','/manuais-corte/1/duplicar'],['POST','/cortes'],['POST','/producao'],['POST','/itens-corte'],['POST','/itens-corte/lote'],['POST','/cortes/1/trabalhos'],['POST','/cortes/1/finalizar-itens'],['PUT','/sankhya/itens/1/lancamento'],['POST','/sankhya/itens/1/replicar'],['GET','/nomenclaturas/sugestoes'],['GET','/manuais-corte/1/foto'],['POST','/tecidos-defeitos'],['POST','/tecidos-defeitos/resolver-lote'],['PUT','/tecidos-defeitos/1/situacao'],['DELETE','/tecidos-defeitos/1']]
+  const permitidos=[['POST','/cortes/1/trabalhos/1/comecar-corte'],['POST','/manuais-corte'],['PUT','/manuais-corte/1'],['POST','/manuais-corte/1/duplicar'],['POST','/cortes'],['POST','/producao'],['POST','/itens-corte'],['POST','/itens-corte/lote'],['POST','/cortes/1/trabalhos'],['POST','/cortes/1/finalizar-itens'],['PUT','/sankhya/itens/1/lancamento'],['POST','/sankhya/itens/1/replicar'],['GET','/nomenclaturas/sugestoes'],['GET','/manuais-corte/1/foto'],['POST','/tecidos-defeitos'],['POST','/tecidos-defeitos/resolver-lote'],['PUT','/tecidos-defeitos/1/situacao'],['DELETE','/tecidos-defeitos/1']]
   for(const [m,p] of permitidos)assert.equal(podeAcessar('equipe',m,p),true,`${m} ${p}`)
   assert.equal(podeAcessar('equipe','POST','/solicitacoes-correcao'),true)
   assert.equal(podeAcessar('equipe','PUT','/cortes/1/trabalhos/1/horario'),true)

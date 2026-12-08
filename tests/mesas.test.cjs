@@ -335,3 +335,10 @@ test('pendencia anterior tem prioridade sobre trabalho de hoje e abre a producao
  modulo.atualizarOcupacaoMesas([{...corte,trabalhos_pendentes_anteriores:[]}])
  assert.doesNotMatch(elementos.painelMesas.children[0].className,/mesa-com-pendencia/);assert.doesNotMatch(elementos.painelMesas.textContent,/produção anterior/)
 })
+
+test('risco em andamento permite comecar corte e concluir turno sem confundir com folhas',async()=>{
+ const iniciados=[];modulo.inicializarControleMesas({comecarCorte:async c=>iniciados.push(c.numero),abrirCorte:async()=>{}})
+ modulo.atualizarOcupacaoMesas([{numero:990,mesa:'MESA 1',produto:'CONJUNTO',trabalho_hoje:[{atividade:'RISCO',operador:'ANA',turno:'1 TURNO',hora_inicio:'06:00'}],ultima_producao:null}])
+ const card=elementos.painelMesas.children[0];assert.match(card.textContent,/Preparando risco/);assert.match(card.textContent,/Concluir turno \(risco\)/)
+ const item=card.children[1].children[0],comecar=item.children.find(e=>e.tag==='button'&&e.textContent==='Começar corte');await comecar.events.click();assert.deepEqual(iniciados,[990])
+})

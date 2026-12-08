@@ -122,3 +122,12 @@ test('consulta vazia ou falha de leitura não baixa um Excel incompleto e libera
   assert.equal(chamadas.at(-1).sql, 'ROLLBACK')
   assert.equal(liberado, 2)
 })
+
+test('Excel identifica risco sem folhas e separa os tempos do corte',async()=>{
+ const risco={...producao[0],atividade:'RISCO',hora_inicio:'06:00',hora_fim:'07:00',folha_inicio:0,folha_parou:0}
+ const workbook=await abrir(await gerarRelatorioExcel({cortes,producao:[risco,...producao],itens},{}))
+ const resumo=workbook.getWorksheet('Cortes'),detalhe=workbook.getWorksheet('Produção')
+ assert.equal(resumo.getCell('O5').value,'Tempo de risco');assert.equal(resumo.getCell('P5').value,'Tempo de corte')
+ assert.equal(resumo.getCell('O6').value.toISOString(),'1899-12-30T01:00:00.000Z');assert.equal(resumo.getCell('P6').value.toISOString(),'1899-12-30T02:00:00.000Z')
+ assert.equal(detalhe.getCell('M6').value,'Preparação do risco');assert.equal(detalhe.getCell('K6').value,0)
+})

@@ -39,7 +39,7 @@ export async function carregarHistorico(numeroCorte, {aindaAtual = () => true} =
 
       linha.innerHTML = `
         <td>${formatarData(item.data)}</td>
-        <td>${item.turno}</td>
+        <td>${item.turno}<small class="historico-atividade">${item.atividade==='RISCO'?'Preparação do risco':'Corte'}</small></td>
         <td>${item.operador}</td>
         <td>${item.hora_inicio ?? "-"}</td>
         <td>${item.hora_fim ?? "-"}</td>

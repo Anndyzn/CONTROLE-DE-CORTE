@@ -480,10 +480,8 @@
       <h2>PIs cortados</h2>
 
       <p class="section-help">
-        Registre os produtos e materiais utilizados neste corte.
+        Informe o produto, o tecido e adicione uma linha por cor.
       </p>
-      <p class="section-help">O nome do corte é uma identificação. Cada PI abaixo é relacionado aos produtos do Sankhya pelo modelo, tecido e cor.</p>
-      <p id="resumoVinculosPIs" class="section-help" role="status" aria-live="polite">Cadastre os PIs para consultar seus vínculos com o Sankhya.</p>
 
       <!-- Aparece quando os PIs já foram registrados -->
       <div
@@ -507,14 +505,14 @@
       <div id="formItensCorte">
         <div class="pi-modos" role="group" aria-label="Forma de cadastrar PIs">
           <button id="modoPiGrade" type="button" aria-pressed="true">Por cor</button>
-          <button id="modoPiIndividual" type="button" aria-pressed="false">PI individual / corrigir</button>
+          <button id="modoPiIndividual" type="button" aria-pressed="false">Um item / corrigir</button>
         </div>
 
         <fieldset class="form-section">
           <legend>Produto e material</legend>
           <div class="form-section-grid form-section-grid-tres">
         <div class="form-group">
-          <label for="modeloItem">Produto Cortado</label>
+          <label for="modeloItem">Produto cortado</label>
           <input type="text" id="modeloItem" placeholder="Digite o Produto Cortado">
         </div>
 
@@ -590,15 +588,15 @@
         </fieldset>
 
           <section id="gradePis" class="grade-pis" aria-label="PIs por cor" data-pendente="false">
-            <p class="small-help">Use uma linha por cor. Modelo e tecido são os mesmos para todas as linhas.</p>
+            <p class="small-help">Sobra, perda e faltantes ficam em “Mais detalhes”. Se não informar, será considerado zero.</p>
             <div id="rascunhoGradeAviso" hidden><span>Há uma grade salva para este corte.</span> <button id="restaurarGradePis" type="button" class="btn-secondary">Restaurar grade</button></div>
             <datalist id="coresGradePis"></datalist>
             <div class="table-wrap"><table>
-              <thead><tr><th>Cor</th><th>Metragem (m)</th><th>Sobra (m)</th><th>Perda (m)</th><th>Faltantes (m)</th><th>Peças</th><th>Ação</th></tr></thead>
+              <thead><tr><th>Cor</th><th>Metragem (m)</th><th>Peças</th><th>Detalhes opcionais</th><th>Ação</th></tr></thead>
               <tbody id="linhasGradePis"></tbody>
             </table></div>
             <p id="estadoGradePis" role="status" class="small-help">Adicione as cores cortadas.</p>
-            <div class="button-row"><button id="adicionarCorPi" type="button" class="btn-secondary">+ Adicionar cor</button><button id="salvarGradePis" type="button">Conferir e salvar cores</button></div>
+            <div class="button-row"><button id="adicionarCorPi" type="button" class="btn-secondary">+ Adicionar cor</button><button id="salvarGradePis" type="button">Salvar cores</button></div>
           </section>
           <input
             type="hidden"
@@ -611,9 +609,6 @@
             </button>
             <button id="salvarOutroItemCorte" type="button" class="btn-secondary">Salvar e adicionar outro PI</button>
 
-            <button id="finalizarItensCorte">
-              Confirmar PIs
-            </button>
           </div>
           <p class="small-help">Adicionar outro mantém modelo e tecido. Cor, metragem e quantidades ficam vazias para o próximo PI.</p>
 
@@ -621,11 +616,13 @@
         <!-- fim de formItensCorte -->
 
 
+        <div class="pis-salvos-cabecalho"><h3>Itens salvos</h3><span id="resumoItensSalvos" role="status" aria-live="polite"></span></div>
+        <p id="resumoVinculosPIs" class="section-help" role="status" aria-live="polite" hidden></p>
         <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Modelo</th>
+              <th>Produto cortado</th>
               <th>Cor</th>
               <th>Tecido</th>
               <th>Metragem</th>
@@ -638,6 +635,10 @@
           </thead>
           <tbody id="listaItensCorte"></tbody>
         </table>
+      </div>
+      <div id="confirmacaoPisRodape" class="pis-confirmacao-rodape" hidden>
+        <p>Confira os itens salvos antes de confirmar os PIs.</p>
+        <button id="finalizarItensCorte" type="button">Confirmar PIs</button>
       </div>
       <div id="proximaEtapaPis" class="pi-proxima-etapa" hidden>
         <span>PIs confirmados. Próxima etapa: conferir os produtos para o lançamento.</span>

@@ -14,6 +14,7 @@ export function exigeAdmin(metodo: string, caminho: string) {
     ['PUT', /^\/manuais-corte\/\d+$/],
     ['POST', /^\/(?:cortes|producao|itens-corte(?:\/lote)?|tecidos-defeitos(?:\/resolver-lote)?)$/],
     ['POST', /^\/cortes\/\d+\/(?:trabalhos|finalizar-itens)$/],
+    ['POST', /^\/cortes\/\d+\/trabalhos\/\d+\/comecar-corte$/],
     ['PUT', /^\/cortes\/\d+\/trabalhos\/\d+\/horario$/],
     ['POST', /^\/sankhya\/itens\/\d+\/replicar$/],
     ['PUT', /^\/sankhya\/itens\/\d+\/lancamento$/],
