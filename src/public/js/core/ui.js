@@ -1,7 +1,8 @@
 export function definirCarregamento(
   botao,
   carregando,
-  textoOriginal = "Salvar"
+  textoOriginal = "Salvar",
+  textoEmAndamento = "Aguarde..."
 ) {
   if (!botao) return
 
@@ -16,7 +17,7 @@ export function definirCarregamento(
     botao.dataset.carregando = '1'
     botao.setAttribute('aria-busy', 'true')
 
-    botao.textContent = "Aguarde..."
+    botao.textContent = textoEmAndamento
   } else {
     botao.disabled = false
 
@@ -25,11 +26,14 @@ export function definirCarregamento(
       textoOriginal
     if (botao.dataset.carregando === '1') botao.style.minWidth = botao.dataset.larguraAnterior || ''
     delete botao.dataset.carregando
+    delete botao.dataset.textoOriginal
+    delete botao.dataset.larguraAnterior
     botao.setAttribute('aria-busy', 'false')
   }
 }
 
 
+const notificacoesAtivas=new Map()
 export function mostrarToast(
   mensagem,
   tipo = "info",
@@ -73,6 +77,12 @@ export function mostrarToast(
     configuracoes[tipo] ||
     configuracoes.info
 
+  const chave=JSON.stringify([tipo,titulo||configuracao.titulo,String(mensagem)])
+  const existente=notificacoesAtivas.get(chave)
+  if(existente&&container.contains(existente.toast)){existente.renovar();return}
+  if(existente)existente.remover()
+  while(notificacoesAtivas.size>=3)notificacoesAtivas.values().next().value.remover()
+
   const toast =
     document.createElement("div")
 
@@ -86,11 +96,9 @@ export function mostrarToast(
 
     <div class="toast-conteudo">
       <strong class="toast-titulo">
-        ${titulo || configuracao.titulo}
       </strong>
 
       <span class="toast-mensagem">
-        ${mensagem}
       </span>
     </div>
 
@@ -102,6 +110,11 @@ export function mostrarToast(
       ×
     </button>
   `
+  toast.querySelector('.toast-titulo').textContent=titulo||configuracao.titulo
+  toast.querySelector('.toast-mensagem').textContent=String(mensagem)
+  toast.setAttribute('role',tipo==='erro'||tipo==='atencao'?'alert':'status')
+  let timer
+  const remover=()=>{clearTimeout(timer);toast.remove();if(notificacoesAtivas.get(chave)?.toast===toast)notificacoesAtivas.delete(chave)}
 
   const fecharToast = () => {
     if (
@@ -111,9 +124,11 @@ export function mostrarToast(
     }
 
     toast.classList.add("saindo")
+    clearTimeout(timer)
+    if(notificacoesAtivas.get(chave)?.toast===toast)notificacoesAtivas.delete(chave)
 
     setTimeout(() => {
-      toast.remove()
+      remover()
     }, 220)
   }
 
@@ -126,8 +141,6 @@ export function mostrarToast(
 
   container.appendChild(toast)
 
-  setTimeout(
-    fecharToast,
-    duracao
-  )
+  const renovar=()=>{clearTimeout(timer);timer=setTimeout(fecharToast,duracao)}
+  notificacoesAtivas.set(chave,{toast,renovar,remover});renovar()
 }

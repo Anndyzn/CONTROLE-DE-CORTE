@@ -112,6 +112,36 @@ body.app-layout .mesa-card.mesa-com-pendencia {border-top-color:#d68a12;backgrou
 .atividade-trabalho {padding:10px 12px;background:#eef4ff;border-left:3px solid #4678bb;border-radius:8px;font-size:13px;font-weight:600}
 .historico-atividade {display:block;font-size:11px;color:#55708c;margin-top:4px}
 
+/* Início: leitura rápida das mesas e ações secundárias fora do lançamento. */
+body.app-layout.page-index .mesa-card {padding:16px;min-height:0}
+body.app-layout.page-index .mesa-ultima-producao {padding:11px 12px;margin-top:14px;background:#f6f8fb;border-color:#e0e7ef}
+.mesa-ultimo-detalhes {margin-top:8px}
+.mesa-ultimo-detalhes > summary {cursor:pointer;font-size:12px;line-height:1.65;color:#415c7c;overflow-wrap:anywhere}
+.mesa-ultimo-detalhes > summary::marker {color:#8197b0}
+.mesa-ultimo-detalhes .mesa-producao-dados {margin-top:12px;padding-top:10px;border-top:1px solid #dce5ef}
+body.app-layout.page-index .mesa-trabalho-hoje {padding:10px 12px;margin-bottom:10px}
+body.app-layout.page-index #corteSelecionado {padding:13px 18px}
+body.app-layout.page-index #corteSelecionado .section-title-row {align-items:center;margin-bottom:10px}
+.corte-opcoes {position:relative;flex-shrink:0}
+.corte-opcoes > summary {cursor:pointer;list-style:none;padding:7px 12px;border:1px solid #cedbec;border-radius:8px;background:#fff;color:#395d86;font-size:12px;font-weight:600}
+.corte-opcoes > summary::after {content:' ▾';color:#7c90a8}
+.corte-opcoes > summary::-webkit-details-marker {display:none}
+.corte-opcoes[open] > summary {border-color:#92b2dc;background:#f3f7fc}
+.corte-opcoes > .manual-acoes-corte {position:absolute;right:0;top:calc(100% + 7px);z-index:25;display:grid;gap:5px;min-width:205px;padding:8px;background:#fff;border:1px solid #d4dfec;border-radius:10px;box-shadow:0 10px 28px #23476d20}
+.corte-opcoes:not([open]) > .manual-acoes-corte {display:none}
+body.app-layout.page-index .corte-opcoes .manual-acoes-corte button {width:100%;height:36px;margin:0;text-align:left;box-shadow:none;font-size:12px}
+body.app-layout.page-index #secaoProducao {padding:20px 22px}
+body.app-layout.page-index #secaoProducao .section-title-row {margin-bottom:16px}
+body.app-layout.page-index #secaoProducao .section-title-row h2 {font-size:20px;margin-bottom:5px}
+body.app-layout.page-index #secaoProducao .section-help {margin:0;font-size:12px}
+body.app-layout.page-index #secaoProducao .atividade-trabalho {font-size:12px;line-height:1.65;padding:8px 10px;margin:12px 0 0}
+
+/* Cada turno de risco é lançado como uma atividade no histórico. */
+body.app-layout #secaoProducao.producao-vinculada[data-atividade="RISCO"] .producao-grid > .form-section:has(#statusProducao) {display:none}
+body.app-layout #secaoProducao.producao-vinculada[data-atividade="RISCO"] .producao-grid {grid-template-columns:minmax(220px,1fr) minmax(280px,1.5fr)}
+body.app-layout #secaoProducao .risco-situacao[hidden] {display:none}
+body.app-layout #secaoProducao.producao-vinculada[data-atividade="RISCO"] .risco-situacao .small-help {display:block;line-height:1.6;margin-top:5px}
+
 /* PIs: dados principais primeiro, consumos adicionais sob demanda. */
 body.app-layout .grade-pis table {min-width:740px;table-layout:fixed}
 body.app-layout .grade-pis th:first-child {width:25%}

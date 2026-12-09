@@ -256,7 +256,7 @@ test('cortes legados na mesma mesa mantêm prévias independentes e operador é 
   const lista = elementos.painelMesas.children[0].children[1]
   assert.match(lista.children[0].textContent,/922.*<img src=x onerror=alert\(1\)>.*0 → 50/)
   assert.match(lista.children[1].textContent,/919.*SOFIA.*100 → 120/)
-  const dados = lista.children[0].children[2].children[1]
+  const dados = lista.children[0].children[2].children[1].children[1]
   const operador = dados.children[2].children[1]
   assert.equal(operador.tag,'dd')
   assert.equal(operador.children.length,0)
@@ -336,9 +336,9 @@ test('pendencia anterior tem prioridade sobre trabalho de hoje e abre a producao
  assert.doesNotMatch(elementos.painelMesas.children[0].className,/mesa-com-pendencia/);assert.doesNotMatch(elementos.painelMesas.textContent,/produção anterior/)
 })
 
-test('risco em andamento permite comecar corte e concluir turno sem confundir com folhas',async()=>{
- const iniciados=[];modulo.inicializarControleMesas({comecarCorte:async c=>iniciados.push(c.numero),abrirCorte:async()=>{}})
+test('risco em andamento abre um único lançamento por turno',async()=>{
+ const abertos=[];modulo.inicializarControleMesas({abrirCorte:async n=>abertos.push(n)})
  modulo.atualizarOcupacaoMesas([{numero:990,mesa:'MESA 1',produto:'CONJUNTO',trabalho_hoje:[{atividade:'RISCO',operador:'ANA',turno:'1 TURNO',hora_inicio:'06:00'}],ultima_producao:null}])
- const card=elementos.painelMesas.children[0];assert.match(card.textContent,/Preparando risco/);assert.match(card.textContent,/Concluir turno \(risco\)/)
- const item=card.children[1].children[0],comecar=item.children.find(e=>e.tag==='button'&&e.textContent==='Começar corte');await comecar.events.click();assert.deepEqual(iniciados,[990])
+ const card=elementos.painelMesas.children[0];assert.match(card.textContent,/Preparando risco/);assert.match(card.textContent,/Lançar turno de risco/)
+ const item=card.children[1].children[0],botoes=item.children.filter(e=>e.tag==='button');assert.equal(botoes.length,1);await botoes[0].events.click();assert.deepEqual(abertos,[990])
 })

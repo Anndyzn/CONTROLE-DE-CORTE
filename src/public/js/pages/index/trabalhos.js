@@ -124,6 +124,7 @@ export async function restaurarRascunhoTrabalho(numero,rascunho){
   select.value=String(t.id);campo("escolhaTrabalho").hidden=pendentes.length<2
   preencherTrabalho(t,{dia,hora,corrigido:!!vinculo.corrigido})
   for(const id of ["horaFim","folhaParouInput","statusProducao"])if(typeof rascunho.campos[id]==="string"&&rascunho.campos[id].length<=100)campo(id).value=rascunho.campos[id]
+  if(campo('riscoPronto'))campo('riscoPronto').value=rascunho.campos.riscoPronto==='SIM'?'SIM':'NAO'
   return true
 }
 
@@ -172,6 +173,11 @@ export async function atualizarTrabalhos(){
     for(const t of pendentes){const op=document.createElement("option");op.value=String(t.id);op.textContent=`${t.operador} · ${dataBr(t.data)} ${t.hora_inicio}`;select.append(op)}
     if(pendentes.some(t=>String(t.id)===anterior))select.value=anterior
     campo("escolhaTrabalho").hidden=pendentes.length<2
+    // Assumir já registra o início. Um único trabalho atual não exige outra confirmação.
+    if(pendentes.length===1&&['RISCO','CORTE'].includes(pendentes[0].atividade)&&!(pendentes[0].dias_pendente>0)&&
+      !['horaFim','folhaParouInput','statusProducao'].some(id=>campo(id).value)){
+      preencherTrabalho(pendentes[0]);return
+    }
     campo("conferenciaInicio").hidden=false
     campo("secaoProducao").classList.add("aguardando-inicio")
     mostrarInicio()
@@ -212,7 +218,7 @@ async function assumir(corte){
       try{localStorage.setItem(chavePreferenciaInicio,JSON.stringify({operador:dadosInicio.operador.trim(),turno:dadosInicio.turno}))}catch{ /* Sem armazenamento, apenas não lembra a sugestão. */ }
     }
     const anterior=!r.novo&&Number.isInteger(r.trabalho?.dias_pendente)&&r.trabalho.dias_pendente>0
-    mostrarToast(anterior?`Falta lançar a produção de ${dataBr(r.trabalho.data)} de ${r.trabalho.operador}. Lance o término e a folha final para liberar um novo início.`:r.novo?"Início registrado. Ao lançar a produção, confirme este horário e informe o término.":"Este corte já tem um início registrado. Abra a produção para continuar.",r.novo?"sucesso":"atencao",anterior?"Produção anterior pendente":r.novo?"Trabalho registrado":"Trabalho já iniciado")
+    mostrarToast(anterior?`Falta lançar a produção de ${dataBr(r.trabalho.data)} de ${r.trabalho.operador}. Lance o término e a folha final para liberar um novo início.`:r.novo?(r.trabalho?.atividade==='RISCO'?"Risco iniciado. Ao terminar o turno, informe o horário final e se o risco ficou pronto.":"Corte iniciado. Ao concluir o turno, informe o término e a folha final."):"Este corte já tem um início registrado. Abra a produção para continuar.",r.novo?"sucesso":"atencao",anterior?"Produção anterior pendente":r.novo?"Trabalho registrado":"Trabalho já iniciado")
     await atualizarMesas()
     if(numeroAtual()===String(corte.numero))await atualizarTrabalhos()
   }catch(e){mostrarToast(e.message,"erro","Não foi possível assumir")}

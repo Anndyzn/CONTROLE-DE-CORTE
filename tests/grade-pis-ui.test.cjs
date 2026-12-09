@@ -24,7 +24,7 @@ beforeEach(async()=>{
  const mem=new Map();globalThis.sessionStorage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)}
  globalThis.MutationObserver=class {constructor(fn){observer=fn}observe(){}}
  requests=[];confirm=async()=>false
- globalThis.__grid={apiPost:async(u,b)=>requests.push({u,b}),confirmarAcao:(...a)=>confirm(...a),mostrarToast(){},carregarItensCorte:async()=>{},carregarPisPendentes(){},limparRascunhoGrupo(){},versaoRascunho(){return 0},validarValoresItem:v=>Object.values(v).some(x=>!Number.isFinite(Number(x))||Number(x)<0)?'Invalid values':null}
+ globalThis.__grid={apiPost:async(u,b)=>requests.push({u,b}),confirmarAcao:(...a)=>confirm(...a),mostrarToast(){},definirCarregamento(){},carregarItensCorte:async()=>{},carregarPisPendentes(){},limparRascunhoGrupo(){},versaoRascunho(){return 0},validarValoresItem:v=>Object.values(v).some(x=>!Number.isFinite(Number(x))||Number(x)<0)?'Invalid values':null}
  const source=fs.readFileSync('src/public/js/pages/index/grade-pis.js','utf8').replace(/^import[^\n]*\n/gm,'')
  mod=await import(`data:text/javascript;base64,${Buffer.from(`const {${Object.keys(__grid)}}=globalThis.__grid;\n`+source).toString('base64')}#${++seq}`)
  mod.inicializarGradePis()

@@ -104,7 +104,10 @@ function previaUltimaProducao(corte) {
   detalhe("Operador", String(producao.operador || "Não informado"))
   if(producao.atividade==='RISCO'){titulo.textContent="Última atividade";detalhe("Atividade","Preparação do risco")}
   else detalhe("Folhas", `${producao.folha_inicio ?? "—"} → ${producao.folha_parou ?? "—"}`)
-  previa.append(dados)
+  const detalhes=document.createElement('details'),resumo=document.createElement('summary')
+  detalhes.className='mesa-ultimo-detalhes'
+  resumo.textContent=`${producao.operador||'Operador não informado'} · ${producao.atividade==='RISCO'?'Preparação do risco':`folhas ${producao.folha_inicio??'—'} → ${producao.folha_parou??'—'}`}`
+  detalhes.append(resumo,dados);previa.append(detalhes)
   return previa
 }
 
@@ -201,9 +204,8 @@ function renderizarPainelMesas() {
           item.append(assumir)
         }
         const riscoHoje=corte.trabalho_hoje?.some(t=>t.atividade==='RISCO')&&!corte.trabalhos_pendentes_anteriores?.length
-        if(riscoHoje&&acoesMesas.comecarCorte)item.append(botaoAcaoMesa("Começar corte",()=>acoesMesas.comecarCorte(corte),true))
         if (acoesMesas.abrirCorte) {
-          const rotulo = corte.trabalhos_pendentes_anteriores?.length ? "Lançar produção anterior" : riscoHoje ? "Concluir turno (risco)" : iniciado ? "Concluir trabalho" : "Abrir corte"
+          const rotulo = corte.trabalhos_pendentes_anteriores?.length ? "Lançar produção anterior" : riscoHoje ? "Lançar turno de risco" : iniciado ? "Concluir trabalho" : "Abrir corte"
           const abrir = botaoAcaoMesa(rotulo, () => acoesMesas.abrirCorte(corte.numero), true)
           if (!iniciado && acoesMesas.assumirTrabalho) abrir.className += " btn-secondary mesa-abrir"
           abrir.setAttribute("aria-label", `${rotulo} · corte ${corte.numero} da ${mesa}`)

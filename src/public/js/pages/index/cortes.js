@@ -130,7 +130,7 @@ export function limparCorteSelecionado() {
 
   if (historicoVazio) {
     historicoVazio.style.display =
-      "block"
+      "none"
   }
 
 

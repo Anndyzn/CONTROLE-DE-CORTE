@@ -71,8 +71,8 @@
     <section class="section-card mesas-painel" aria-labelledby="tituloPainelMesas">
       <div class="mesas-painel-cabecalho">
         <div>
-          <h2 id="tituloPainelMesas">Ocupação das mesas</h2>
-          <p class="section-help">Veja a última produção e abra um corte ou prepare um novo na mesa livre.</p>
+          <h2 id="tituloPainelMesas">Mesas de trabalho</h2>
+          <p class="section-help">Escolha uma mesa para assumir ou lançar seu turno.</p>
         </div>
         <div class="mesas-painel-acoes">
           <time id="ultimaAtualizacaoMesas" class="mesas-atualizacao" hidden></time>
@@ -235,14 +235,14 @@
     >
       <div class="section-title-row">
         <div>
-          <h2>Corte selecionado</h2>
+          <h2>Corte em acompanhamento</h2>
 
           <p class="section-help">
             Confira o corte antes de registrar a produção.
           </p>
         </div>
 
-        <div class="manual-acoes-corte"><button type="button" id="verManualCorte" class="btn-secondary">Ver manual</button><button
+        <details class="corte-opcoes"><summary>Mais opções</summary><div class="manual-acoes-corte"><button type="button" id="verManualCorte" class="btn-secondary">Ver manual</button><button
           type="button"
           id="limparCorteSelecionado"
           class="btn-limpar-corte"
@@ -250,7 +250,7 @@
         >
           Limpar seleção
         </button>
-        </div>
+        </div></details>
       </div>
 
       <div class="corte-selecionado-bar">
@@ -281,7 +281,7 @@
         </div>
 
         <div class="corte-status">
-          <span class="corte-label">Status</span>
+          <span class="corte-label">Situação</span>
           <div id="status">--</div>
         </div>
       </div>
@@ -428,22 +428,22 @@
           <legend>Folhas e situação</legend>
           <div class="form-section-grid form-section-grid-tres">
         <div class="form-group">
-          <label for="folhaInicio">Folha início</label>
+          <label for="folhaInicio">Folha inicial</label>
           <input type="number" id="folhaInicio" readonly>
           <span class="small-help">Preenchida automaticamente pela última folha registrada.</span>
         </div>
 
         <div class="form-group campo-folha-parou">
-          <label for="folhaParouInput">Folha parou</label>
-          <input type="number" id="folhaParouInput" placeholder="Digite onde parou">
+          <label for="folhaParouInput">Folha final</label>
+          <input type="number" id="folhaParouInput" placeholder="Onde parou?">
         </div>
 
         <div class="form-group">
-          <label for="statusProducao">Status</label>
+          <label for="statusProducao">Situação do corte</label>
           <select id="statusProducao">
             <option value="">Selecione</option>
-            <option value="EM PRODUÇÃO">EM PRODUÇÃO</option>
-            <option value="FINALIZADO">FINALIZADO</option>
+            <option value="EM PRODUÇÃO">Continuar em produção</option>
+            <option value="FINALIZADO">Finalizar o corte</option>
           </select>
           <span class="small-help">
             Ao finalizar o corte, os campos para informar os PIs cortados serão liberados.
@@ -650,10 +650,10 @@
 
       <div class="historico-header">
         <div>
-          <h2>Histórico de Produção</h2>
+          <h2>Histórico do corte</h2>
 
           <p class="section-help">
-            Consulte os lançamentos registrados para este corte.
+            Últimos lançamentos de risco e produção.
           </p>
         </div>
 
@@ -661,6 +661,7 @@
           type="button"
           id="alternarHistorico"
           class="btn-historico"
+          aria-expanded="false" aria-controls="conteudoHistorico"
         >
           Mostrar histórico
         </button>
@@ -669,6 +670,7 @@
       <div
         id="historicoVazio"
         class="historico-vazio"
+        style="display:none"
       >
         Nenhum lançamento registrado para este corte.
       </div>
@@ -677,6 +679,7 @@
         id="conteudoHistorico"
         style="display: none;"
       >
+        <p id="estadoHistorico" class="small-help" role="status" aria-live="polite"></p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -696,6 +699,7 @@
             <tbody id="historicoCorte"></tbody>
           </table>
         </div>
+        <button id="maisHistoricoCorte" type="button" class="btn-secondary" hidden>Carregar anteriores</button>
       </div>
 
     </section>
@@ -723,11 +727,10 @@
   <dialog id="dialogAssumir" class="confirmacao-dialog" aria-labelledby="assumirTitulo">
     <form method="dialog">
       <h2 id="assumirTitulo">Assumir trabalho</h2>
-      <p>A data e a hora de início serão registradas agora. Lance a produção ao terminar.</p>
-      <p class="small-help">Sugerimos o último operador e turno usados neste navegador. Confira os dados antes de assumir.</p>
+      <p>Confira seu nome e turno. O início será registrado agora.</p>
       <div class="form-group"><label for="assumirOperador">Operador</label><select id="assumirOperador" required></select><input id="assumirOutro" placeholder="Nome do operador" maxlength="200" aria-label="Outro operador" hidden></div>
       <div class="form-group"><label for="assumirTurno">Turno</label><select id="assumirTurno" required></select></div>
-      <label class="inicio-opcao"><input type="checkbox" id="assumirInicioReal"> Já estava trabalhando neste corte</label>
+      <label class="inicio-opcao"><input type="checkbox" id="assumirInicioReal"> Informar outro horário de início</label>
       <div id="assumirCamposReais" class="inicio-real-grid" hidden>
         <div class="form-group"><label for="assumirDataReal">Data real do início</label><input type="date" id="assumirDataReal"></div>
         <div class="form-group"><label for="assumirHoraReal">Hora real do início</label><input type="time" id="assumirHoraReal"></div>

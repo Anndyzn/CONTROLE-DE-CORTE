@@ -1,6 +1,6 @@
 import { apiPost } from "../../core/api.js"
 import { confirmarAcao } from "../../core/confirmacao.js"
-import { mostrarToast } from "../../core/ui.js"
+import { mostrarToast, definirCarregamento } from "../../core/ui.js"
 import { carregarItensCorte } from "./itens.js"
 import { carregarPisPendentes } from "./finalizados.js"
 import { validarValoresItem } from "../../utils/validations.js"
@@ -125,6 +125,7 @@ export function inicializarGradePis() {
         titulo:`Corte ${corte} · ${produto()}`,confirmar:"Salvar cores",linhas:itens.map(i=>`${i.cor} · ${i.tecido} — ${i.quantidade_pecas} peças · ${i.metragem_usada} m usados · sobra ${i.sobra_metros} m · perda ${i.perda_metros} m · faltantes ${i.metros_faltantes} m`)
       })
       if(!confirmado||numero!==corte||String(el("numeroCorte").value)!==corte)return
+      definirCarregamento(el('salvarGradePis'),true,'Salvar cores','Salvando cores...')
       estado.textContent="Salvando todas as cores…"
       await apiPost("/itens-corte/lote",{numero_corte:Number(corte),itens})
       try{sessionStorage.removeItem(`grade-pis-v1:${corte}`)}catch{}
@@ -137,6 +138,7 @@ export function inicializarGradePis() {
     }catch(e){estado.textContent=e.message||"Não foi possível salvar. Os valores foram mantidos."}
     finally {
       ocupado=false;grade.dataset.ocupado="false"
+      definirCarregamento(el('salvarGradePis'),false,'Salvar cores')
       if(form.style.display!=="none")controles.forEach((c,i)=>c.disabled=bloqueios[i])
     }
   })

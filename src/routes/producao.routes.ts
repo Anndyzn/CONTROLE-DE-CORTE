@@ -139,18 +139,33 @@ router.get("/producao/:numero/ultima", async (req, res) => {
 
 router.get("/producao/:numero", async (req, res) => {
   const { numero } = req.params
+  const paginado=req.query.limite!==undefined
+  const limite=Number(req.query.limite),antes=req.query.antes===undefined?null:Number(req.query.antes)
+  if(paginado&&(!Number.isInteger(limite)||limite<1||limite>100||(antes!==null&&(!Number.isSafeInteger(antes)||antes<1))))return res.status(400).json({erro:'Paginação inválida.'})
+  const parametros:any[]=[numero]
+  if(paginado&&antes!==null)parametros.push(antes)
+  if(paginado)parametros.push(limite+1)
 
   try {
     const resultado = await dbPg.query(
       `
-      SELECT *
-      FROM producao
-      WHERE numero_corte = $1
-      ORDER BY data ASC, hora_inicio ASC
+      SELECT p.*, CASE WHEN p.atividade='RISCO' THEN
+        CASE WHEN EXISTS(SELECT 1 FROM trabalhos_corte t WHERE t.producao_id=p.id AND t.numero_corte=p.numero_corte AND t.sucessor_id IS NOT NULL)
+          THEN 'RISCO FINALIZADO' ELSE 'RISCO EM ANDAMENTO' END
+        ELSE p.status END AS status_atividade
+      FROM producao p
+      WHERE p.numero_corte = $1
+      ${paginado&&antes!==null?'AND p.id < $2':''}
+      ORDER BY ${paginado?'p.id DESC':'p.data ASC, p.hora_inicio ASC'}
+      ${paginado?`LIMIT $${parametros.length}`:''}
       `,
-      [numero]
+      parametros
     )
 
+    if(paginado){
+      const registros=resultado.rows.slice(0,limite)
+      return res.json({registros,proximo_cursor:resultado.rows.length>limite?registros[registros.length-1].id:null})
+    }
     res.json(resultado.rows)
   } catch (erro) {
     console.error(erro)

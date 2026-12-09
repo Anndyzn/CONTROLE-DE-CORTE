@@ -1,4 +1,5 @@
 import { registrarProducaoConferida, descreverProducao } from "./duplicidade-producao.js"
+import { apiPost } from "../../core/api.js"
 import { dadosTrabalho, limparTrabalho, atualizarTrabalhos } from "./trabalhos.js"
 import { validarFolhas } from "../../utils/validations.js"
 import { marcarErroCampo, limparErroCampo } from "../../core/erros-campos.js"
@@ -32,7 +33,8 @@ const camposProducao =
     "horaInicio",
     "horaFim",
     "folhaParouInput",
-    "statusProducao"
+    "statusProducao",
+    "riscoPronto"
   ]
 let salvandoProducao=false
 
@@ -208,11 +210,13 @@ export async function salvarProducao() {
   const folhaInicio =
     document.getElementById("folhaInicio").value
 
+  const risco=obterCampo('secaoProducao')?.dataset.atividade==='RISCO'
+
   const folhaParou =
-    document.getElementById("folhaParouInput").value
+    risco?folhaInicio:document.getElementById("folhaParouInput").value
 
   const status =
-    document.getElementById("statusProducao").value
+    risco?'EM PRODUÇÃO':document.getElementById("statusProducao").value
 
 
   // ========================================
@@ -237,6 +241,7 @@ export async function salvarProducao() {
 
 
   const trabalho=dadosTrabalho()
+  const riscoPronto=risco&&obterCampo('riscoPronto')?.value==='SIM'
   if(!trabalho.trabalho_id){
     mostrarToast("Assuma o corte e confirme o horário de início antes de registrar a produção.","atencao","Confirme o início")
     document.getElementById("painelAssumirCorte")?.scrollIntoView({behavior:"smooth",block:"center"})
@@ -301,10 +306,22 @@ export async function salvarProducao() {
     definirCarregamento(
       botaoSalvar,
       true,
-      "Salvar produção"
+      "Salvar produção",
+      "Salvando turno..."
     )
 
 
+    if(riscoPronto){
+      await apiPost(`/cortes/${numeroCorte}/trabalhos/${trabalho.trabalho_id}/comecar-corte`,{versao:trabalho.trabalho_versao,data,hora_inicio:horaFim})
+      limparRascunhoGrupo('producao',numeroCorte,versao)
+      if(obterCampo('numeroCorte').value===numeroCorte){
+        limparTrabalho();limparFormularioProducao();await atualizarTrabalhos()
+        await carregarHistorico(numeroCorte)
+      }
+      await carregarCortesEmAndamento()
+      mostrarToast('Turno de risco salvo no histórico. O corte começou no horário final informado.','sucesso','Risco concluído')
+      return
+    }
     const salvo = await registrarProducaoConferida(producao,{aindaAtual,aoEncontrar:mostrarDuplicidade})
     if(!salvo)return
     limparRascunhoGrupo("producao", numeroCorte, versao)
@@ -323,13 +340,13 @@ export async function salvarProducao() {
     mostrarToast(
       status === "FINALIZADO"
         ? "Agora cadastre e confirme os PIs cortados."
-        : "Produção do turno registrada.",
+        : risco?"Turno de risco salvo no histórico. A próxima pessoa poderá assumir e continuar a preparação.":"Produção do turno registrada.",
 
       "sucesso",
 
       status === "FINALIZADO"
         ? "Produção finalizada"
-        : "Produção salva",
+        : risco?"Risco registrado":"Produção salva",
 
       6000
     )
@@ -415,8 +432,9 @@ export async function salvarProducao() {
     definirCarregamento(
       botaoSalvar,
       false,
-      "Salvar produção"
+      obterCampo('secaoProducao')?.dataset.atividade==='RISCO'?'Salvar turno de risco':"Salvar produção"
     )
+    botaoSalvar.textContent=obterCampo('secaoProducao')?.dataset.atividade==='RISCO'?'Salvar turno de risco':'Salvar produção'
   }
 }
 
@@ -602,9 +620,9 @@ function configurarValidacaoProducao() {
 
 export function inicializarProducao() {
   document.getElementById("conferirHistoricoDuplicidade")?.addEventListener("click",async()=>{
-    await carregarHistorico(document.getElementById("numeroCorte").value)
     const conteudo=document.getElementById("conteudoHistorico")
     if(conteudo)conteudo.style.display="block"
+    await carregarHistorico(document.getElementById("numeroCorte").value)
     const alternar=document.getElementById("alternarHistorico")
     if(alternar)alternar.textContent="Ocultar histórico"
     document.getElementById("secaoHistorico")?.scrollIntoView({behavior:"smooth",block:"start"})

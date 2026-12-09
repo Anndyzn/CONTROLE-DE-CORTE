@@ -6,7 +6,7 @@ import { confirmarAcao } from "../../core/confirmacao.js"
 
 const campos = {
   novo: ["produtoNovo", "mesaNova"],
-  producao: ["data", "turno", "operador", "operadorOutro", "horaInicio", "horaFim", "folhaParouInput", "statusProducao"],
+  producao: ["data", "turno", "operador", "operadorOutro", "horaInicio", "horaFim", "folhaParouInput", "statusProducao", "riscoPronto"],
   item: ["itemEditandoId", "modeloItem", "corItem", "corOutra", "tecidoItem", "tecidoOutro", "metragemItem", "sobraItem", "perdaItem", "metrosFaltantesItem", "quantidadeItem"]
 }
 let contexto = null, baseItem = null, restaurando = false, abrirCorte = null

@@ -32,7 +32,7 @@ import { inicializarTabelasResponsivas } from "../../core/tabelas.js"
 import { inicializarSugestoesNomes } from "./nomes.js"
 import { inicializarVinculosPIs } from "./vinculos.js"
 import { inicializarGradePis } from "./grade-pis.js"
-import { inicializarTrabalhos,limparTrabalho,atualizarTrabalhos } from "./trabalhos.js"
+import { inicializarTrabalhos } from "./trabalhos.js"
 import { inicializarResumoProducao } from "./resumo-producao.js"
 import { inicializarManualCorte } from "./manual-corte.js"
 
@@ -72,11 +72,11 @@ desabilitarProducao("SEM_CORTE")
   inicializarGradePis()
 
   inicializarHistoricoUI()
+  inicializarRiscoUI()
   inicializarRascunhos(buscarCorte)
   inicializarSugestoesNomes()
   inicializarVinculosPIs()
   inicializarTrabalhos({buscarCorte,carregarCortesEmAndamento})
-  inicializarRiscoUI({aoIniciar:async numero=>{limparTrabalho();await buscarCorte(numero);await atualizarTrabalhos();await carregarCortesEmAndamento()}})
   inicializarResumoProducao()
   inicializarManualCorte()
   definirAberturaCorteAviso(numero=>abrirCortePeloAviso(numero,buscarCorte))

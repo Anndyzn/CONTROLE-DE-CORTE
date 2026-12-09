@@ -218,6 +218,28 @@ test('trabalho anterior orienta lancar o dia original e nunca troca a data para 
  assert.equal(elementos.usarInicioTrabalho.textContent,'Lançar esta produção pendente')
  await elementos.usarInicioTrabalho.onclick();assert.equal(elementos.data.value,t.data);assert.equal(elementos.horaInicio.value,t.hora_inicio)
 })
+
+test('risco e corte atuais usam o início registrado sem uma segunda confirmação',async()=>{
+ for(const atividade of ['RISCO','CORTE']){
+   consulta=async()=>({trabalhos:[{...t,atividade,dias_pendente:0}]})
+   await modulo.atualizarTrabalhos()
+   assert.equal(elementos.conferenciaInicio.hidden,true)
+   assert.equal(elementos.trabalhoSelecionado.hidden,false)
+   assert.equal(modulo.dadosTrabalho().trabalho_id,t.id)
+   assert.equal(elementos.horaInicio.value,t.hora_inicio)
+   assert.equal(elementos.data.value,t.data)
+   modulo.limparTrabalho()
+ }
+})
+
+test('abrir trabalho atual não substitui um lançamento em preenchimento',async()=>{
+ consulta=async()=>({trabalhos:[{...t,atividade:'CORTE',dias_pendente:0}]})
+ elementos.horaFim.value='16:00';elementos.folhaParouInput.value='20'
+ await modulo.atualizarTrabalhos()
+ assert.equal(elementos.conferenciaInicio.hidden,false)
+ assert.equal(elementos.horaFim.value,'16:00');assert.equal(elementos.folhaParouInput.value,'20')
+ assert.deepEqual(modulo.dadosTrabalho(),{})
+})
 test('tentativa de assumir com inicio antigo nao anuncia sucesso de novo trabalho',async()=>{
  consulta=async()=>({trabalhos:[]});await modulo.atualizarTrabalhos()
  elementos.dialogAssumir.showModal=()=>{elementos.assumirOperador.value='TESTE';elementos.assumirTurno.value=t.turno;elementos.dialogAssumir.returnValue='assumir';elementos.dialogAssumir.onclose()}

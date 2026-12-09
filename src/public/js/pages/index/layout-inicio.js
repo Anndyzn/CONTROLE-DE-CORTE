@@ -43,6 +43,9 @@ export function inicializarVisaoInicio() {
     destinoProximo = finalizado ? 'blocoItensCorte' : 'secaoProducao'
     focoProximo = finalizado ? 'modeloItem' : emTrabalho ? (producao?.classList.contains('aguardando-inicio') ? 'usarInicioTrabalho' : 'horaFim') : 'assumirCorteSelecionado'
     let texto = finalizado ? 'Cadastrar e confirmar PIs →' : emTrabalho ? 'Concluir trabalho →' : 'Registrar início →'
+    if(!finalizado&&producao?.dataset?.atividade==='RISCO'){
+      texto='Lançar turno de risco →';focoProximo='horaFim'
+    }
     proximaLink.href = `#${destinoProximo}`
     if (finalizado && pisConfirmados && !pisConfirmados.hidden) {
       texto = 'Conferir no Sankhya ↗'
@@ -51,7 +54,8 @@ export function inicializarVisaoInicio() {
     }
     // Evita gerar novas mutações no cartão quando o estado não mudou.
     if (proximaLink.textContent !== texto) proximaLink.textContent = texto
-    if (proxima.hidden !== selecionado.hidden) proxima.hidden = selecionado.hidden
+    const ocultarProxima=selecionado.hidden||(!finalizado&&emTrabalho)
+    if (proxima.hidden !== ocultarProxima) proxima.hidden = ocultarProxima
   }
   for (const [id, texto] of [['secaoProducao', 'Produção'], ['blocoItensCorte', 'PIs'], ['secaoHistorico', 'Histórico']]) {
     const link = criar('a', '', texto)
@@ -60,6 +64,7 @@ export function inicializarVisaoInicio() {
       const destino = document.getElementById(id)
       if (!destino || destino.hidden || destino.style.display === 'none') return
       e.preventDefault()
+      if(id==='secaoHistorico'&&document.getElementById('conteudoHistorico')?.style.display==='none')document.getElementById('alternarHistorico')?.click()
       destino.scrollIntoView({ behavior: movimento(), block: 'start' })
       destino.setAttribute('tabindex', '-1'); destino.focus({ preventScroll: true })
     })
@@ -125,7 +130,7 @@ export function inicializarVisaoInicio() {
   observar.observe(selecionado, { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true, characterData: true })
   for (const { id } of links) {
     const secao = document.getElementById(id)
-    if (secao) observar.observe(secao, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] })
+    if (secao) observar.observe(secao, { attributes: true, attributeFilter: ['hidden', 'style', 'class', 'data-atividade', 'data-concluindo-risco'] })
   }
   for (const id of ['painelTrabalhos', 'proximaEtapaPis']) {
     const painel = document.getElementById(id)

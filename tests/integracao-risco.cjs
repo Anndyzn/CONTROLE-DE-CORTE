@@ -37,11 +37,12 @@ test('risco: turno sem folhas, transição atômica, reenvio e tempos separados 
     const corrida=await Promise.all([req(`/cortes/100/trabalhos/${t.id}/comecar-corte`,'POST',transicao),req(`/cortes/100/trabalhos/${t.id}/comecar-corte`,'POST',transicao)])
     assert.deepEqual(corrida.map(r=>r.status),[200,200]);assert.deepEqual(corrida.map(r=>r.data.novo).sort(),[false,true])
     const cortando=corrida[0].data.trabalho;assert.equal(cortando.id,corrida[1].data.trabalho.id);assert.equal(cortando.atividade,'CORTE');assert.equal(cortando.operador,'ANA');assert.equal(cortando.hora_inicio,'08:00')
-    const atividades=(await req('/producao/100')).data;assert.equal(atividades.length,1);assert.equal(atividades[0].atividade,'RISCO');assert.equal(atividades[0].folha_parou,0)
+    const atividades=(await req('/producao/100')).data;assert.equal(atividades.length,1);assert.equal(atividades[0].atividade,'RISCO');assert.equal(atividades[0].folha_parou,0);assert.equal(atividades[0].status_atividade,'RISCO FINALIZADO')
     assert.equal((await req('/cortes/100/trabalhos')).data.trabalhos.length,1)
     const corte=(await req('/cortes/100/trabalhos')).data.trabalhos[0]
     const salvo=await req('/producao','POST',{...dados,trabalho_id:corte.id,trabalho_versao:corte.versao,producao_base_id:corte.producao_base_id,hora_inicio:'08:00',hora_fim:'15:00',folha_parou:25})
     assert.equal(salvo.status,201);assert.deepEqual((await req('/producao/100')).data.map(p=>p.atividade),['RISCO','CORTE'])
+    assert.deepEqual((await req('/producao/100')).data.map(p=>p.status_atividade),['RISCO FINALIZADO','EM PRODUÇÃO'])
     assert.equal((await req('/cortes/100/trabalhos')).data.atividade_atual,'CORTE')
     const retomado=await req('/cortes/100/trabalhos','POST',{...inicio,operador:'BIA',inicio_real:{data:dia,hora_inicio:'15:00'}})
     assert.equal(retomado.status,201);assert.equal(retomado.data.trabalho.atividade,'CORTE','não reabre risco após começar corte, mesmo com cliente antigo')
@@ -59,6 +60,26 @@ test('risco: turno sem folhas, transição atômica, reenvio e tempos separados 
     const proximo=await req('/cortes/101/trabalhos','POST',{...inicio,atividade:'CORTE',operador:'BIA',inicio_real:{data:dia,hora_inicio:'08:00'}});assert.equal(proximo.status,201);assert.equal(proximo.data.trabalho.atividade,'RISCO')
     const leg=(await req('/cortes/102/trabalhos','POST',{operador:'LEGADO',turno:'2 TURNO'})).data.trabalho;assert.equal(leg.atividade,'CORTE')
     const painel=(await req('/cortes-em-andamento')).data;assert.equal(painel.find(c=>c.numero===101).trabalhos_pendentes_anteriores[0].atividade,'RISCO')
+    const turno2=(await req('/cortes/101/trabalhos')).data.trabalhos[0]
+    const salvo2=await req('/producao','POST',{...fimRisco,operador:turno2.operador,trabalho_id:turno2.id,trabalho_versao:turno2.versao,producao_base_id:turno2.producao_base_id,hora_inicio:'08:00',hora_fim:'10:00'})
+    assert.equal(salvo2.status,201)
+    const linhasRisco=(await req('/producao/101')).data
+    assert.equal(linhasRisco.length,2);assert.deepEqual(linhasRisco.map(p=>p.atividade),['RISCO','RISCO'])
+    assert.deepEqual(linhasRisco.map(p=>p.status_atividade),['RISCO EM ANDAMENTO','RISCO EM ANDAMENTO'])
+    assert.deepEqual(linhasRisco.map(p=>p.hora_inicio.slice(0,5)),['06:00','08:00'])
+    assert.equal(linhasRisco.every(p=>p.folha_parou===0&&p.status==='EM PRODUÇÃO'),true)
+    const turno3=(await req('/cortes/101/trabalhos','POST',{...inicio,operador:'JOAO',inicio_real:{data:dia,hora_inicio:'10:00'}})).data.trabalho
+    assert.equal(turno3.atividade,'RISCO')
+    assert.equal((await req(`/cortes/101/trabalhos/${turno3.id}/comecar-corte`,'POST',{versao:turno3.versao,data:dia,hora_inicio:'12:00'})).status,200)
+    assert.equal((await req('/producao/101')).data.length,3)
+    assert.deepEqual((await req('/producao/101')).data.map(p=>p.status_atividade),['RISCO EM ANDAMENTO','RISCO EM ANDAMENTO','RISCO FINALIZADO'])
+    const pagina=(await req('/producao/101?limite=1')).data
+    assert.equal(pagina.registros.length,1);assert.equal(pagina.registros[0].status_atividade,'RISCO FINALIZADO');assert.ok(pagina.proximo_cursor)
+    const anteriores=(await req(`/producao/101?limite=2&antes=${pagina.proximo_cursor}`)).data
+    assert.equal(anteriores.registros.length,2);assert.equal(anteriores.proximo_cursor,null)
+    assert.equal(anteriores.registros.every(p=>p.id<pagina.proximo_cursor&&p.numero_corte===101),true)
+    assert.equal((await req('/producao/101?limite=0')).status,400)
+    assert.equal((await req('/cortes/101/trabalhos')).data.trabalhos[0].atividade,'CORTE')
   }finally{
     if(servidor){servidor.closeAllConnections();await new Promise(r=>servidor.close(r))}
     if(pool)await pool.end();if(criado)await executar('docker',['rm','--force',nome])

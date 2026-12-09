@@ -81,7 +81,7 @@ export async function carregarHistoricoConsulta(numeroCorte, {aindaAtual = () =>
         </td>
 
         <td>
-          ${maiusculo(item.status)}
+          ${maiusculo(item.status_atividade??(item.atividade==='RISCO'?'RISCO EM ANDAMENTO':item.status))}
         </td>
       `
 
