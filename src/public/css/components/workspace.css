@@ -151,11 +151,14 @@ body.app-layout .grade-pis th:nth-child(4) {width:34%}
 body.app-layout .grade-pis th:last-child {width:14%;color:#fff}
 body.app-layout .grade-pis td {vertical-align:top}
 body.app-layout .grade-pis td input {min-width:0;height:42px}
-body.app-layout .grade-pis .pi-cor-detalhes {padding:0;border:0;background:transparent}
-.pi-cor-detalhes summary {cursor:pointer;color:#285c9b;line-height:42px;font-size:12px;font-weight:600}
-.pi-cor-detalhes-campos {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:5px 0}
+.pi-cor-detalhes-campos {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0}
 .pi-cor-detalhes-campos label {display:grid;gap:6px;min-width:0;font-size:11px;color:#5a718e}
 body.app-layout .grade-pis .pi-cor-detalhes-campos input {padding:8px;text-align:right}
+.grade-pis-resumo {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 2px 3px;font-size:12px;color:#365679}
+.grade-pis-resumo strong {font-weight:600;font-variant-numeric:tabular-nums}
+.grade-pis-resumo span {font-size:10px;color:#6e8198}
+body.app-layout .grade-pis input[aria-invalid=true] {border-color:#c54747;background:#fff5f5;box-shadow:0 0 0 1px #c5474720}
+body.app-layout .grade-pis .pi-linha-erro td {background:#fff8f6}
 .pis-salvos-cabecalho {display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding-top:20px;border-top:1px solid #dce5ef}
 .pis-salvos-cabecalho h3 {margin:0;font-size:15px}
 .pis-salvos-cabecalho span {font-size:12px;font-weight:600;color:#44648a}
@@ -194,4 +197,47 @@ body.app-layout #secaoProducao.producao-vinculada #resumoProducaoSituacao {font-
 }
 @media(max-width:540px) {
  body.app-layout #secaoProducao.producao-vinculada .producao-grid {grid-template-columns:minmax(0,1fr)}
+}
+
+/* Ações e tabelas com hierarquia consistente nas telas de trabalho. */
+@media screen {
+ body.app-layout:not(.page-tecidos) .section-card :is(button,.link-button) {
+   border-radius:8px;letter-spacing:0;font-weight:600;box-shadow:none;
+   transition:background-color .15s,border-color .15s,color .15s;
+ }
+ body.app-layout:not(.page-tecidos) .section-card :is(button,.link-button)::after {content:none}
+ body.app-layout:not(.page-tecidos) .section-card :is(button,.link-button):hover {transform:none;filter:none;box-shadow:none}
+ body.app-layout:not(.page-tecidos) .section-card .btn-secondary {
+   min-width:0;min-height:36px;height:auto;padding:9px 14px;background:#fff;border:1px solid #cedaea;color:#365679;font-size:12px;
+ }
+ body.app-layout:not(.page-tecidos) .section-card .btn-secondary:hover:not(:disabled) {background:#f1f5fb;border-color:#9eb6d4}
+ body.app-layout:not(.page-tecidos) .section-card :is(.btn-editar-item,.btn-excluir-item) {
+   min-width:0;height:32px;padding:0 11px;font-size:11px;background:#fff;border:1px solid #cbd9e9;color:#315e95;
+ }
+ body.app-layout:not(.page-tecidos) .section-card .btn-excluir-item {border-color:#ecd5d5;color:#aa3d3d}
+ body.app-layout:not(.page-tecidos) .section-card .btn-editar-item:hover:not(:disabled) {background:#edf4ff;border-color:#abc5e9}
+ body.app-layout:not(.page-tecidos) .section-card .btn-excluir-item:hover:not(:disabled) {background:#fff0f0;border-color:#dbaaaa}
+ body.app-layout:not(.page-tecidos) .section-card :is(.primary-action,#salvarProducao,#salvarGradePis,#salvarItemCorte,#finalizarItensCorte) {
+   min-height:42px;height:auto;padding:11px 20px;font-size:13px;background:#245dcc;color:#fff;border:1px solid #245dcc;
+ }
+ body.app-layout:not(.page-tecidos) .section-card :is(.primary-action,#salvarProducao,#salvarGradePis,#salvarItemCorte,#finalizarItensCorte):hover:not(:disabled) {background:#1c4fae;border-color:#1c4fae}
+ body.app-layout:not(.page-tecidos) .section-card button:disabled {background:#edf1f6;color:#7c8da2;border-color:#e0e6ee;cursor:not-allowed}
+ body.app-layout:not(.page-tecidos) .table-wrap {box-shadow:none;scrollbar-gutter:stable}
+ body.app-layout:not(.page-tecidos) .table-wrap thead th {
+   position:sticky;top:0;background:#eef3f9;color:#425c7a;padding:11px 13px;border-bottom:1px solid #d4dfed;
+   font-size:10px;letter-spacing:.035em;
+ }
+ body.app-layout:not(.page-tecidos) .table-wrap thead tr > :first-child {box-shadow:2px 0 0 #dbe5f0}
+ body.app-layout:not(.page-tecidos) .table-wrap tbody td {padding:11px 13px;font-size:12px;line-height:1.55;border-bottom-color:#e7edf5}
+ body.app-layout:not(.page-tecidos) .table-wrap :is(th,td).tabela-numero {text-align:right;font-variant-numeric:tabular-nums}
+ body.app-layout:not(.page-tecidos) .table-wrap tbody tr[aria-current=true] td {background:#eaf2ff;color:#204d84}
+ body.app-layout:not(.page-tecidos) .table-wrap tbody tr:focus-visible {outline:2px solid #3974d8;outline-offset:-2px}
+ body.app-layout:not(.page-tecidos) .table-wrap tbody tr:focus-within td {background:#edf4ff}
+ body.app-layout:not(.page-tecidos) .table-wrap td.tabela-acoes {background:#fff}
+ body.app-layout:not(.page-tecidos) .table-wrap td.tabela-acoes .acoes-item {gap:6px}
+ body.app-layout.page-index #blocoItensCorte .table-wrap thead th:last-child {color:#425c7a}
+ body.app-layout.page-index #formItensCorte > .form-section {background:transparent;box-shadow:none;border:0;border-top:1px solid #e2e9f2;border-radius:0;padding:16px 0 0;margin:18px 0 0}
+ body.app-layout.page-index #formItensCorte > .form-section legend {padding:0 8px 0 0;font-size:12px}
+ body.app-layout.page-index .grade-pis {box-shadow:none;background:transparent;border:0;padding:0}
+ body.app-layout.page-index .grade-pis #salvarGradePis {margin-left:auto}
 }

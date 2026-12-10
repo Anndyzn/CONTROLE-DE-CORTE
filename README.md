@@ -36,6 +36,11 @@ status para **Em produção**; a mesa deve estar livre. **Reabrir PIs** é uma a
 separada. Correções em registros existentes podem ser feitas diretamente pelo
 Admin, sem transformar o pedido em uma reabertura automática.
 
+Antes de **Confirmar PIs**, a equipe pode editar ou excluir os itens cadastrados.
+Essas alterações registram automaticamente a conta, os valores anteriores e os novos
+no histórico. Após confirmar, o servidor bloqueia alterações da equipe, inclusive
+em telas que ficaram abertas; somente o Admin pode reabrir os PIs para corrigir.
+
 ### Configurar os acessos antes de iniciar ou publicar
 
 ```powershell

@@ -39,7 +39,7 @@ test('login e permissões reais com PostgreSQL isolado, sessões persistentes e 
     assert.equal((await req('/HISTORICO-ADMIN','GET',null,equipe.cookie)).status,403)
     assert.equal((await req('/ADMIN/NOMENCLATURAS','GET',null,equipe.cookie)).status,403)
     for(const p of ['/ADMIN.HTML','/%61dmin.html','/admin.html/'])assert.notEqual((await req(p,'GET',null,equipe.cookie)).status,200)
-    for(const [p,m] of [['/cortes/1','DELETE'],['/producao/1','PUT'],['/itens-corte/1','DELETE'],['/cortes/1/reabrir-itens','POST'],['/cortes/1/trabalhos/1','PUT'],['/sankhya/nomenclaturas','PUT'],['/historico-admin','GET']])assert.equal((await req(p,m,{},equipe.cookie)).status,403,`${m} ${p}`)
+    for(const [p,m] of [['/cortes/1','DELETE'],['/producao/1','PUT'],['/cortes/1/reabrir-itens','POST'],['/cortes/1/trabalhos/1','PUT'],['/sankhya/nomenclaturas','PUT'],['/historico-admin','GET']])assert.equal((await req(p,m,{},equipe.cookie)).status,403,`${m} ${p}`)
     const novoManual=await req('/manuais-corte','POST',{chave_envio:crypto.randomUUID(),produto:'MANUAL EQUIPE',medidas:'60 cm',foto_legendas:['Frente','','']},equipe.cookie)
     assert.equal(novoManual.status,201);const fichaEquipe=novoManual.data.manual
     assert.equal((await req(`/manuais-corte/${fichaEquipe.id}`,'PUT',{produto:fichaEquipe.produto,versao:0,pecas:[{...fichaEquipe.pecas[0],medidas:'65 cm'}]},equipe.cookie)).status,200)
@@ -161,6 +161,28 @@ test('login e permissões reais com PostgreSQL isolado, sessões persistentes e 
     // Os tokens não ficam abertos no banco e uma nova instância reconhece a sessão.
     assert.notEqual((await pool.query('SELECT token_hash FROM acesso_sessoes LIMIT 1')).rows[0].token_hash,equipe.cookie.split('=')[1])
     const authReiniciada=criarAutenticacao(pool,cred,'producao');assert.equal((await authReiniciada.consultar(equipe.cookie.split('=')[1])).login,'equipe')
+    // A equipe ajusta os PIs em aberto; a confirmacao bloqueia novas alteracoes.
+    await pool.query("INSERT INTO cortes(numero,produto,mesa) VALUES(1000,'PIS EM ABERTO','MESA 3')")
+    await pool.query("INSERT INTO producao(numero_corte,data,turno,operador,hora_inicio,hora_fim,folha_inicio,folha_parou,status) VALUES(1000,CURRENT_DATE,'1 TURNO','OPERADOR TESTE','06:00','07:00',0,10,'FINALIZADO')")
+    const piBase={numero_corte:1000,modelo:'MODELO PI',cor:'BRANCO',tecido:'CETIM',metragem_usada:10,sobra_metros:0,perda_metros:0,metros_faltantes:0,quantidade_pecas:20}
+    const piEditar=await req('/itens-corte','POST',piBase,equipe.cookie);assert.equal(piEditar.status,201)
+    const piId=piEditar.data.item.id
+    assert.equal((await req(`/itens-corte/${piId}`,'PUT',{...piBase,cor:'BEGE',responsavel:'ADMIN FALSO',motivo:'Motivo falso'},equipe.cookie)).status,200)
+    const logPi=(await pool.query("SELECT * FROM historico_admin WHERE acao='EDICAO_PI' AND registro_id=$1",[piId])).rows[0]
+    assert.equal(logPi.acesso_login,'equipe');assert.equal(logPi.responsavel,'equipe');assert.equal(logPi.antes.cor,'BRANCO');assert.equal(logPi.depois.cor,'BEGE')
+    const piExcluir=await req('/itens-corte','POST',piBase,equipe.cookie)
+    assert.equal((await req(`/itens-corte/${piExcluir.data.item.id}`,'DELETE',{},equipe.cookie)).status,200)
+    assert.equal((await pool.query("SELECT acesso_login FROM historico_admin WHERE acao='EXCLUSAO_PI' AND registro_id=$1",[piExcluir.data.item.id])).rows[0].acesso_login,'equipe')
+    assert.equal((await req(`/itens-corte/${piId}`,'PUT',{...piBase,metragem_usada:-1},equipe.cookie)).status,400)
+    assert.equal((await req('/cortes/1000/finalizar-itens','POST',{},equipe.cookie)).status,200)
+    assert.equal((await req(`/itens-corte/${piId}`,'PUT',{...piBase,cor:'AZUL',numero_corte:2},equipe.cookie)).status,409)
+    assert.equal((await req(`/itens-corte/${piId}`,'DELETE',{},equipe.cookie)).status,409)
+    assert.equal((await req('/itens-corte','POST',piBase,equipe.cookie)).status,409)
+    assert.equal((await pool.query('SELECT cor FROM itens_corte WHERE id=$1',[piId])).rows[0].cor,'BEGE')
+    assert.equal((await pool.query("SELECT COUNT(*)::int n FROM historico_admin WHERE acao='EDICAO_PI' AND registro_id=$1",[piId])).rows[0].n,1)
+    assert.equal((await req('/cortes/1000/reabrir-itens','POST',{responsavel:'ADMIN TESTE',motivo:'Reabrir para corrigir PI'},equipe.cookie)).status,403)
+    assert.equal((await req('/cortes/1000/reabrir-itens','POST',{responsavel:'ADMIN TESTE',motivo:'Reabrir para corrigir PI'},admin.cookie)).status,200)
+    assert.equal((await req(`/itens-corte/${piId}`,'PUT',piBase,equipe.cookie)).status,200)
     assert.equal((await req('/auth/sair','POST',null,equipe.cookie)).status,200);assert.equal((await req('/cortes','GET',null,equipe.cookie)).status,401)
     for(let i=0;i<5;i++)assert.equal((await req('/auth/entrar','POST',{login:'inexistente',senha:'incorreta'})).status,401)
     assert.equal((await req('/auth/entrar','POST',{login:'inexistente',senha:'incorreta'})).status,429)

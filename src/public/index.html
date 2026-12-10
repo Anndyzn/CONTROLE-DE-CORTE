@@ -89,7 +89,6 @@
           <summary class="andamento-resumo">
             <h2>
               Cortes em andamento
-              <span class="section-help">Lista completa dos cortes ainda abertos.</span>
             </h2>
             <span class="andamento-controle">
               <span id="totalCortesEmAndamento" class="andamento-total">—</span>
@@ -170,7 +169,7 @@
                   placeholder="Digite para buscar um produto cadastrado"
                   aria-describedby="ajudaProdutoNovo"
                 >
-                <p id="ajudaProdutoNovo" class="small-help">Confira as sugestões e selecione o nome existente. Se o produto ainda não estiver cadastrado, digite o novo nome e continue.</p>
+                <p id="ajudaProdutoNovo" class="small-help">Use um nome sugerido ou digite um novo.</p>
               </div>
 
               <div class="form-group">
@@ -295,7 +294,7 @@
             Registrar produção do turno
           </h2>
           <p class="section-help">
-            Assuma o corte, confirme seu início e registre a produção ao terminar.
+            Confira o início e informe como terminou o turno.
           </p>
 
         <div
@@ -492,13 +491,10 @@
         <div>
           <strong>✓ PIs registrados</strong>
           <span>
-            Os itens deste corte já foram confirmados e estão bloqueados para alteração.
+            Itens confirmados. Para corrigir, reabra os PIs no Admin.
           </span>
         </div>
 
-        <small>
-          Para alterar algum item, reabra o corte pela tela Admin.
-        </small>
       </div>
 
       <!-- Formulário aparece somente enquanto os PIs podem ser alterados -->
@@ -588,13 +584,14 @@
         </fieldset>
 
           <section id="gradePis" class="grade-pis" aria-label="PIs por cor" data-pendente="false">
-            <p class="small-help">Sobra, perda e faltantes ficam em “Mais detalhes”. Se não informar, será considerado zero.</p>
+            <p class="small-help">Sobra, perda e faltantes são opcionais. Vazio = zero.</p>
             <div id="rascunhoGradeAviso" hidden><span>Há uma grade salva para este corte.</span> <button id="restaurarGradePis" type="button" class="btn-secondary">Restaurar grade</button></div>
             <datalist id="coresGradePis"></datalist>
             <div class="table-wrap"><table>
               <thead><tr><th>Cor</th><th>Metragem (m)</th><th>Peças</th><th>Detalhes opcionais</th><th>Ação</th></tr></thead>
               <tbody id="linhasGradePis"></tbody>
             </table></div>
+            <div class="grade-pis-resumo"><strong id="totaisGradePis">0 cor(es) · 0 m · 0 peças nesta grade</strong><span>Ctrl + Enter: adicionar cor</span></div>
             <p id="estadoGradePis" role="status" class="small-help">Adicione as cores cortadas.</p>
             <div class="button-row"><button id="adicionarCorPi" type="button" class="btn-secondary">+ Adicionar cor</button><button id="salvarGradePis" type="button">Salvar cores</button></div>
           </section>
@@ -618,6 +615,7 @@
 
         <div class="pis-salvos-cabecalho"><h3>Itens salvos</h3><span id="resumoItensSalvos" role="status" aria-live="polite"></span></div>
         <p id="resumoVinculosPIs" class="section-help" role="status" aria-live="polite" hidden></p>
+        <p class="small-help">Você pode editar ou excluir os PIs até confirmar. Depois, somente o Admin pode liberar correções.</p>
         <div class="table-wrap">
         <table>
           <thead>

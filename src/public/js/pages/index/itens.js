@@ -28,6 +28,12 @@ import {
 } from "./ui-corte.js"
 let salvandoItem=false
 let conferindoItens=false
+const contaEquipe=()=>document.documentElement?.dataset.perfil==='equipe'
+function preencherSelecaoItem(id,outro,valor){
+  const select=document.getElementById(id),input=document.getElementById(outro)
+  const existe=[...select.options].some(o=>o.value===valor)
+  select.value=existe?valor:'OUTRA';input.value=existe?'':valor;input.style.display=existe?'none':'block'
+}
 
 
 // ========================================
@@ -165,11 +171,8 @@ function configurarEdicao(linha, item) {
     document.getElementById("modeloItem").value =
       item.modelo
 
-    document.getElementById("corItem").value =
-      item.cor
-
-    document.getElementById("tecidoItem").value =
-      item.tecido
+    preencherSelecaoItem('corItem','corOutra',item.cor)
+    preencherSelecaoItem('tecidoItem','tecidoOutro',item.tecido)
 
     document.getElementById("metragemItem").value =
       item.metragem_usada
@@ -219,7 +222,7 @@ function configurarExclusao(
       if (!confirmar) return
 
       try {
-        const justificativa = await solicitarJustificativa({titulo:"Excluir PI", descricao:`Corte ${numeroCorte}: informe o motivo da exclusão deste PI.`})
+        const justificativa = contaEquipe()?{}:await solicitarJustificativa({titulo:"Excluir PI", descricao:`Corte ${numeroCorte}: informe o motivo da exclusão deste PI.`})
         if (!justificativa) return
         await apiDelete(`/itens-corte/${item.id}`, justificativa)
 
@@ -382,7 +385,7 @@ export async function salvarItemCorte({continuar=false}={}) {
   botoes.forEach(b=>b.disabled=true)
   try {
     if (itemEditandoId) {
-      const justificativa = await solicitarJustificativa({titulo:"Corrigir PI", descricao:`Corte ${numeroCorte}: informe o motivo da correção deste PI.`})
+      const justificativa = contaEquipe()?{}:await solicitarJustificativa({titulo:"Corrigir PI", descricao:`Corte ${numeroCorte}: informe o motivo da correção deste PI.`})
       if (!justificativa) return
       await apiPut(
         `/itens-corte/${itemEditandoId}`,

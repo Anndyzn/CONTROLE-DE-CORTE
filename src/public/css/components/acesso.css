@@ -1,15 +1,12 @@
 html[data-perfil="equipe"] a[href*="admin.html"],
 html[data-perfil="equipe"] #painelNomesSankhya,
 html[data-perfil="equipe"] #editarVinculosCorteSankhya,
-html[data-perfil="equipe"] .btn-editar-item,
-html[data-perfil="equipe"] .btn-excluir-item,
 html[data-perfil="equipe"] .manual-opcao-perigo,
 html[data-perfil="equipe"] #arquivarManual,
 html[data-perfil="equipe"] #cancelarInicioPendente,
 html[data-perfil="equipe"] #cancelarInicioConfirmado,
 html[data-perfil="equipe"] #dialogCorrigirInicio .form-group:has(#corrigirOperador),
 html[data-perfil="equipe"] #dialogCorrigirInicio .form-group:has(#corrigirTurno) {display:none !important}
-html[data-perfil="equipe"] .acoes-item::after {content:"Correções no Admin";font-size:11px;color:#667b93}
 .sidebar-rodape {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .sidebar-rodape strong {flex:1}
 .sidebar-rodape [role="status"] {flex-basis:100%;font-size:11px}
