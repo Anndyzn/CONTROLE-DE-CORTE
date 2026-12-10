@@ -21,6 +21,8 @@ export async function prepararSolicitacoesCorrecao() {
     status TEXT NOT NULL DEFAULT 'PENDENTE' CHECK(status IN('PENDENTE','ATENDIDA')),
     retorno VARCHAR(1000), atendido_em TIMESTAMPTZ, atendido_por TEXT,
     versao INTEGER NOT NULL DEFAULT 0)`)
+  await db.query('ALTER TABLE solicitacoes_correcao ADD COLUMN IF NOT EXISTS visto_em TIMESTAMPTZ')
+  await db.query("CREATE INDEX IF NOT EXISTS solicitacoes_correcao_nao_vistas_idx ON solicitacoes_correcao(id DESC) WHERE status='ATENDIDA' AND visto_em IS NULL")
   // Sem FK: o pedido e a resposta permanecem mesmo se o corte for excluído.
   await db.query('CREATE INDEX IF NOT EXISTS solicitacoes_correcao_fila_idx ON solicitacoes_correcao(status,id DESC)')
   await db.query('CREATE INDEX IF NOT EXISTS solicitacoes_correcao_corte_idx ON solicitacoes_correcao(numero_corte,id DESC)')
@@ -60,8 +62,35 @@ export async function atenderSolicitacao(id: unknown, dados: any) {
   if (acesso.perfil !== 'admin') throw new ErroRegra(403, 'Acesso restrito ao administrador.')
   if (!numeroCorteValido(id) || !Number.isInteger(dados?.versao) || dados.versao < 0) throw new ErroRegra(400, 'Atualize o pedido antes de concluir.')
   const retorno = texto(dados.retorno, 'o que foi feito ou por que não foi necessário corrigir', 3, 1000)
-  const r = await db.query(`UPDATE solicitacoes_correcao SET status='ATENDIDA',retorno=$1,atendido_em=NOW(),atendido_por=$2,versao=versao+1
+  const r = await db.query(`UPDATE solicitacoes_correcao SET status='ATENDIDA',retorno=$1,atendido_em=NOW(),atendido_por=$2,visto_em=NULL,versao=versao+1
     WHERE id=$3 AND status='PENDENTE' AND versao=$4 RETURNING *`, [retorno, acesso.login, id, dados.versao])
   if (!r.rows.length) throw new ErroRegra(409, 'Este pedido já foi atendido ou mudou. Atualize a lista.')
+  return r.rows[0]
+}
+
+export async function resumoCorrecoes(){
+  conta()
+  const r=await db.query(`SELECT COUNT(*) FILTER(WHERE status='PENDENTE')::integer AS pendentes,
+    COUNT(*) FILTER(WHERE status='ATENDIDA' AND visto_em IS NULL)::integer AS nao_vistas FROM solicitacoes_correcao`)
+  return r.rows[0]
+}
+
+export async function caixaCorrecoes(query:any){
+  conta()
+  const filtro=query.filtro??'novas',antes=query.antes===undefined?null:query.antes
+  if(!['novas','pendentes','historico'].includes(filtro)||(antes!==null&&!numeroCorteValido(antes)))throw new ErroRegra(400,'Filtro de correções inválido.')
+  const r=await db.query(`SELECT * FROM solicitacoes_correcao
+    WHERE ($1::text='historico' OR ($1='novas' AND status='ATENDIDA' AND visto_em IS NULL) OR ($1='pendentes' AND status='PENDENTE'))
+    AND ($2::bigint IS NULL OR id<$2) ORDER BY id DESC LIMIT 21`,[filtro,antes])
+  const pedidos=r.rows.slice(0,20)
+  return {pedidos,proximo_cursor:r.rows.length>20?pedidos[pedidos.length-1].id:null}
+}
+
+export async function marcarRespostaVista(id:unknown,dados:any){
+  conta()
+  if(!numeroCorteValido(id)||!Number.isInteger(dados?.versao)||dados.versao<0)throw new ErroRegra(400,'Atualize a resposta antes de marcar como vista.')
+  const r=await db.query(`UPDATE solicitacoes_correcao SET visto_em=COALESCE(visto_em,NOW())
+    WHERE id=$1 AND status='ATENDIDA' AND versao=$2 RETURNING *`,[id,dados.versao])
+  if(!r.rows.length)throw new ErroRegra(409,'Esta resposta não está disponível ou mudou. Atualize a lista.')
   return r.rows[0]
 }

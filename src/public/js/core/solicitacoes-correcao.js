@@ -1,4 +1,5 @@
 import {apiGet, apiPost} from './api.js'
+import {inicializarCentralCorrecoes} from './correcoes-notificacoes.js'
 
 export function criarResumoPedido(pedido) {
   const item = document.createElement('article');item.className = 'correcao-pedido'
@@ -11,6 +12,7 @@ export function criarResumoPedido(pedido) {
 }
 function iniciar() {
   if (document.documentElement.dataset.perfil !== 'equipe') return
+  inicializarCentralCorrecoes()
   const home = document.querySelector('#corteSelecionado .manual-acoes-corte')
   const consulta = document.querySelector('.consulta-detalhe-topo')
   const destino = home || consulta
@@ -52,6 +54,7 @@ function iniciar() {
     for(const id of ['nomeSolicitarCorrecao','descricaoSolicitarCorrecao'])el(id).readOnly = true
     try {
       await apiPost('/solicitacoes-correcao',{numero_corte:numero,chave_envio:chave,solicitante:el('nomeSolicitarCorrecao').value,descricao:el('descricaoSolicitarCorrecao').value})
+      document.dispatchEvent(new Event('correcao-enviada'))
       el('estadoSolicitarCorrecao').textContent = 'Pedido enviado ao Admin. Você pode acompanhar a resposta em Pedidos deste corte.';el('formSolicitarCorrecao').hidden = true
       await atualizar();dialog.querySelector('details').open = true
     } catch(e) {el('estadoSolicitarCorrecao').textContent = e.message+' Seus campos foram mantidos.'}

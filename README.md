@@ -24,7 +24,11 @@ clicar em **Solicitar correção**, informar seu nome e descrever o erro. O pedi
 não muda produção ou PIs. Em **Admin → Pedidos**, o administrador abre o corte na
 aba Correções, faz o ajuste com a justificativa existente e depois responde e
 conclui o pedido. Os filtros separam pendentes e atendidos; a equipe consulta a
-resposta em **Pedidos deste corte**, no mesmo botão. Reenviar após falha de rede
+resposta em **Pedidos deste corte**, no mesmo botão, ou em **Correções** no topo
+das telas da equipe. O contador mostra respostas não vistas; a central reúne
+**Respostas novas**, **Pendentes** e **Histórico**, sem abrir o corte. **Marcar como
+visto** retira o destaque para toda a equipe e mantém a resposta no histórico.
+O contador é atualizado a cada 30 segundos com a aba visível, sem som. Reenviar após falha de rede
 não duplica o pedido, e respostas concorrentes não sobrescrevem uma resposta salva.
 
 Para retomar produção finalizada, edite o último lançamento no Admin e mude o

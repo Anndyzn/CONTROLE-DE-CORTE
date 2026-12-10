@@ -118,6 +118,8 @@ test('login e permissões reais com PostgreSQL isolado, sessões persistentes e 
     assert.equal(auditoria.acesso_login,'equipe');assert.equal(auditoria.responsavel,'OPERADOR TESTE');assert.equal(auditoria.antes.operador,auditoria.depois.operador)
     const corpoPedido={chave_envio:crypto.randomUUID(),numero_corte:1,solicitante:'PESSOA TESTE',descricao:'A folha final foi informada errada.'}
     assert.equal((await req('/solicitacoes-correcao','POST',corpoPedido)).status,401)
+    assert.equal((await req('/solicitacoes-correcao/resumo')).status,401)
+    assert.equal((await req('/solicitacoes-correcao/caixa?filtro=novas')).status,401)
     assert.equal((await req('/admin/solicitacoes-correcao','GET',null,equipe.cookie)).status,403)
     assert.equal((await req('/solicitacoes-correcao','GET',null,equipe.cookie)).status,400)
     assert.equal((await req('/solicitacoes-correcao','POST',{...corpoPedido,numero_corte:999},equipe.cookie)).status,404)
@@ -125,6 +127,8 @@ test('login e permissões reais com PostgreSQL isolado, sessões persistentes e 
     const [pedidoA,pedidoB]=await Promise.all([req('/solicitacoes-correcao','POST',corpoPedido,equipe.cookie),req('/solicitacoes-correcao','POST',corpoPedido,equipe.cookie)])
     assert.equal(pedidoA.status,201);assert.equal(pedidoB.status,201);assert.equal(pedidoA.data.pedido.id,pedidoB.data.pedido.id)
     const pedidoCorrecao=pedidoA.data.pedido;assert.equal(pedidoCorrecao.acesso_login,'equipe');assert.equal(pedidoCorrecao.status,'PENDENTE')
+    assert.deepEqual((await req('/solicitacoes-correcao/resumo','GET',null,equipe.cookie)).data,{pendentes:1,nao_vistas:0})
+    assert.equal((await req(`/solicitacoes-correcao/${pedidoCorrecao.id}/visto`,'PUT',{versao:0},equipe.cookie)).status,409)
     assert.equal((await req('/solicitacoes-correcao','POST',{...corpoPedido,descricao:'Mudei o pedido sem trocar a chave.'},equipe.cookie)).status,409)
     assert.equal((await req('/admin/solicitacoes-correcao','GET',null,admin.cookie)).data.pendentes,1)
     assert.equal((await req('/solicitacoes-correcao?numero=1','GET',null,equipe.cookie)).data.pedidos.length,1)
@@ -136,6 +140,23 @@ test('login e permissões reais com PostgreSQL isolado, sessões persistentes e 
     assert.equal(atendido.status,'ATENDIDA');assert.equal(atendido.atendido_por,'admin');assert.ok(atendido.retorno)
     assert.equal((await req('/admin/solicitacoes-correcao','GET',null,admin.cookie)).data.pendentes,0)
     assert.equal((await req('/admin/solicitacoes-correcao?status=ATENDIDA','GET',null,admin.cookie)).data.pedidos.length,1)
+    assert.deepEqual((await req('/solicitacoes-correcao/resumo','GET',null,equipe.cookie)).data,{pendentes:0,nao_vistas:1})
+    const caixa=(await req('/solicitacoes-correcao/caixa?filtro=novas','GET',null,equipe.cookie)).data
+    assert.equal(caixa.pedidos.length,1);assert.equal(caixa.pedidos[0].retorno,atendido.retorno)
+    assert.equal((await req('/solicitacoes-correcao/caixa?filtro=invalido','GET',null,equipe.cookie)).status,400)
+    assert.equal((await req(`/solicitacoes-correcao/${pedidoCorrecao.id}/visto`,'PUT',{versao:0},equipe.cookie)).status,409)
+    const visto=await req(`/solicitacoes-correcao/${pedidoCorrecao.id}/visto`,'PUT',{versao:atendido.versao},equipe.cookie)
+    assert.equal(visto.status,200);assert.ok(visto.data.pedido.visto_em)
+    assert.equal((await req(`/solicitacoes-correcao/${pedidoCorrecao.id}/visto`,'PUT',{versao:atendido.versao},equipe.cookie)).data.pedido.visto_em,visto.data.pedido.visto_em)
+    assert.deepEqual((await req('/solicitacoes-correcao/resumo','GET',null,equipe.cookie)).data,{pendentes:0,nao_vistas:0})
+    assert.equal((await req('/solicitacoes-correcao/caixa?filtro=novas','GET',null,equipe.cookie)).data.pedidos.length,0)
+    assert.equal((await req('/solicitacoes-correcao/caixa?filtro=historico','GET',null,equipe.cookie)).data.pedidos[0].retorno,atendido.retorno)
+    await pool.query(`INSERT INTO solicitacoes_correcao(chave_envio,numero_corte,produto,solicitante,descricao,acesso_login)
+      SELECT gen_random_uuid(),1,'FIXTURE','TESTE','Pedido de exemplo','equipe' FROM generate_series(1,21)`)
+    const primeiraPagina=(await req('/solicitacoes-correcao/caixa?filtro=historico','GET',null,equipe.cookie)).data
+    assert.equal(primeiraPagina.pedidos.length,20);assert.ok(primeiraPagina.proximo_cursor)
+    const segundaPagina=(await req('/solicitacoes-correcao/caixa?filtro=historico&antes='+primeiraPagina.proximo_cursor,'GET',null,equipe.cookie)).data
+    assert.equal(segundaPagina.pedidos.length,2);assert.equal(segundaPagina.proximo_cursor,null)
     assert.equal((await pool.query('SELECT produto FROM cortes WHERE numero=1')).rows[0].produto,'PRODUTO CORRIGIDO')
     // Os tokens não ficam abertos no banco e uma nova instância reconhece a sessão.
     assert.notEqual((await pool.query('SELECT token_hash FROM acesso_sessoes LIMIT 1')).rows[0].token_hash,equipe.cookie.split('=')[1])

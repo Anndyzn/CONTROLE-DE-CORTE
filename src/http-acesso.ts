@@ -16,6 +16,7 @@ export function exigeAdmin(metodo: string, caminho: string) {
     ['POST', /^\/cortes\/\d+\/(?:trabalhos|finalizar-itens)$/],
     ['POST', /^\/cortes\/\d+\/trabalhos\/\d+\/comecar-corte$/],
     ['PUT', /^\/cortes\/\d+\/trabalhos\/\d+\/horario$/],
+    ['PUT', /^\/solicitacoes-correcao\/\d+\/visto$/],
     ['POST', /^\/sankhya\/itens\/\d+\/replicar$/],
     ['PUT', /^\/sankhya\/itens\/\d+\/lancamento$/],
     ['PUT', /^\/tecidos-defeitos\/\d+\/situacao$/],

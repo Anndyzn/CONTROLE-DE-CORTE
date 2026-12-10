@@ -11,8 +11,8 @@ function ambiente(perfil='equipe') {
   ids.numeroCorteSelecionado=new El('span');ids.numeroCorteSelecionado.textContent='42'
   let dialog,post=async()=>{throw Error('Falha de rede')}
   const document={readyState:'loading',documentElement:{dataset:{perfil}},querySelector:s=>s==='#corteSelecionado .manual-acoes-corte'?destino:null,
-    getElementById:id=>ids[id],createElement:tag=>{const e=new El(tag);if(tag==='dialog')dialog=e;return e},body:{append(){}},addEventListener(n,f){eventos[n]=f}}
-  const contexto={document,crypto:{randomUUID:()=> 'chave-do-envio'},apiGet:async()=>({pedidos:[]}),apiPost:async(url,body)=>{pedidos.push({url,body});return post()}}
+    getElementById:id=>ids[id],createElement:tag=>{const e=new El(tag);if(tag==='dialog')dialog=e;return e},body:{append(){}},addEventListener(n,f){eventos[n]=f},dispatchEvent(){}}
+  const contexto={document,Event:class{},inicializarCentralCorrecoes(){},crypto:{randomUUID:()=> 'chave-do-envio'},apiGet:async()=>({pedidos:[]}),apiPost:async(url,body)=>{pedidos.push({url,body});return post()}}
   vm.createContext(contexto);vm.runInContext(fs.readFileSync('src/public/js/core/solicitacoes-correcao.js','utf8').replace(/^import[^\n]*\n/gm,'').replace('export function','function'),contexto)
   eventos.DOMContentLoaded()
   return {ids,pedidos,destino,contexto,get dialog(){return dialog},sucesso(){post=async()=>({})},enviar:()=>ids.formSolicitarCorrecao.listeners.submit({preventDefault(){}})}

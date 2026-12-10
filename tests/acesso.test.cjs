@@ -26,6 +26,8 @@ test('permissões: equipe mantém operação, admin concentra correções e alte
   const permitidos=[['POST','/cortes/1/trabalhos/1/comecar-corte'],['POST','/manuais-corte'],['PUT','/manuais-corte/1'],['POST','/manuais-corte/1/duplicar'],['POST','/cortes'],['POST','/producao'],['POST','/itens-corte'],['POST','/itens-corte/lote'],['POST','/cortes/1/trabalhos'],['POST','/cortes/1/finalizar-itens'],['PUT','/sankhya/itens/1/lancamento'],['POST','/sankhya/itens/1/replicar'],['GET','/nomenclaturas/sugestoes'],['GET','/manuais-corte/1/foto'],['POST','/tecidos-defeitos'],['POST','/tecidos-defeitos/resolver-lote'],['PUT','/tecidos-defeitos/1/situacao'],['DELETE','/tecidos-defeitos/1']]
   for(const [m,p] of permitidos)assert.equal(podeAcessar('equipe',m,p),true,`${m} ${p}`)
   assert.equal(podeAcessar('equipe','POST','/solicitacoes-correcao'),true)
+  assert.equal(podeAcessar('equipe','PUT','/solicitacoes-correcao/1/visto'),true)
+  assert.equal(podeAcessar('equipe','PUT','/solicitacoes-correcao/1'),false)
   assert.equal(podeAcessar('equipe','PUT','/cortes/1/trabalhos/1/horario'),true)
   assert.equal(podeAcessar('equipe','PUT','/admin/solicitacoes-correcao/1/atender'),false)
   const restritos=[['GET','/admin.html'],['GET','/historico-admin'],['GET','/admin/nomenclaturas'],['POST','/admin/nomenclaturas/aplicar'],['PUT','/cortes/1/produto'],['POST','/cortes/1/reabrir-itens'],['DELETE','/cortes/1'],['PUT','/producao/1'],['DELETE','/producao/1'],['PUT','/itens-corte/1'],['DELETE','/itens-corte/1'],['PUT','/cortes/1/trabalhos/1'],['DELETE','/cortes/1/trabalhos/1'],['PUT','/sankhya/nomenclaturas'],['PUT','/sankhya/correspondencias'],['DELETE','/manuais-corte/1'],['POST','/rota-futura']]
