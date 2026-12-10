@@ -108,6 +108,7 @@ body.app-layout .central-correcoes-filtros [aria-pressed="true"] {background:#ff
 .central-correcao-rodape {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 .central-correcao .central-correcao-situacao {font-size:12px;color:#6b7d94}
 .central-correcao .central-correcao-vista {display:inline-block;font-size:11px;color:#42715d}
+.central-correcao-atender {font-size:12px;font-weight:700;color:#285c9f;text-underline-offset:3px}
 body.app-layout .central-correcao-rodape button {min-width:0;min-height:32px;height:auto;padding:7px 11px;font-size:11px;margin:0;border:1px solid #d1dff0;border-radius:8px;color:#285c9f;background:#fff;box-shadow:none}
 body.app-layout .central-correcao-rodape button:hover {background:#eaf3ff;border-color:#9ebce4}
 @media(max-width:560px){.central-correcao{padding:14px}.central-correcao-resposta{margin-left:0}.central-correcao-topo{gap:8px}}

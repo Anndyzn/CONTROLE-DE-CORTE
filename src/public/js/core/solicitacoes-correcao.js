@@ -11,8 +11,8 @@ export function criarResumoPedido(pedido) {
   return item
 }
 function iniciar() {
-  if (document.documentElement.dataset.perfil !== 'equipe') return
   inicializarCentralCorrecoes()
+  if (document.documentElement.dataset.perfil !== 'equipe') return
   const home = document.querySelector('#corteSelecionado .manual-acoes-corte')
   const consulta = document.querySelector('.consulta-detalhe-topo')
   const destino = home || consulta

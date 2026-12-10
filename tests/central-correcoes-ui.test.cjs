@@ -47,8 +47,8 @@ test('falha ao marcar mantém destaque e permite tentar de novo',async()=>{
  assert.equal(b.disabled,false);assert.equal(ids.abrirCentralCorrecoes.children[1].hidden,false)
  assert.match(card.children.at(-1).textContent,/Falha de rede/)
 })
-test('admin não recebe central da equipe; aba oculta não consulta em segundo plano',async()=>{
- document.documentElement.dataset.perfil='admin';iniciar();assert.equal(topo.children.length,0)
+test('perfil desconhecido sem central; aba oculta nao consulta em segundo plano',async()=>{
+ document.documentElement.dataset.perfil='desconhecido';iniciar();assert.equal(topo.children.length,0)
  document.documentElement.dataset.perfil='equipe';iniciar();await flush();const antes=leituras.length
  document.visibilityState='hidden';await intervalo();assert.equal(leituras.length,antes)
 })
@@ -70,4 +70,24 @@ test('pedido pendente sem resposta ou acao de marcar visto',async()=>{
  assert.ok(itens.some(e=>e.textContent==='Aguardando'))
  assert.equal(itens.some(e=>e.tag==='button'),false)
  assert.equal(itens.some(e=>e.className.includes('central-correcao-resposta')),false)
+})
+
+test('admin acompanha pendentes sem marcar resposta como vista pela equipe',async()=>{
+ document.documentElement.dataset.perfil='admin';resumo={pendentes:2,nao_vistas:1}
+ iniciar();await flush();assert.equal(ids.abrirCentralCorrecoes.children[1].textContent,'2')
+ await ids.abrirCentralCorrecoes.events.click();await flush()
+ assert.ok(leituras.includes('/solicitacoes-correcao/caixa?filtro=pendentes'))
+ assert.equal(botaoVisto(ids.listaCentralCorrecoes.children[0]),undefined)
+ assert.equal(gravacoes.length,0)
+})
+test('admin recebe atalho para atender pedidos pendentes',async()=>{
+ document.documentElement.dataset.perfil='admin';pedido.status='PENDENTE';resumo={pendentes:1,nao_vistas:0}
+ iniciar();await flush();await ids.abrirCentralCorrecoes.events.click();await flush()
+ const link=todos(ids.listaCentralCorrecoes.children[0]).find(e=>e.tag==='a')
+ assert.equal(link.href,'admin.html?corte=9')
+ let abriu=false,preveniu=false,buscou=false;ids.abaCorrecoesAdmin={click(){abriu=true}}
+ ids.numeroCorteAdmin={value:'',scrollIntoView(){}};ids.buscarCorteAdmin={click(){buscou=true}}
+ link.events.click({preventDefault(){preveniu=true}})
+ assert.equal(abriu,true);assert.equal(preveniu,true)
+ assert.equal(buscou,true);assert.equal(ids.numeroCorteAdmin.value,9)
 })

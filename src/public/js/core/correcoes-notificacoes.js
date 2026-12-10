@@ -8,7 +8,8 @@ const formatarData=valor=>{
   return Number.isNaN(data.getTime())?'':new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}).format(data)
 }
 export function inicializarCentralCorrecoes(){
-  if(document.documentElement.dataset.perfil!=='equipe'||document.getElementById('abrirCentralCorrecoes'))return
+  const admin=document.documentElement.dataset.perfil==='admin'
+  if(!['equipe','admin'].includes(document.documentElement.dataset.perfil)||document.getElementById('abrirCentralCorrecoes'))return
   const topo=document.querySelector('.header-actions')||document.querySelector('.app-header')
   if(!topo)return
   const abrir=texto('button','', 'correcoes-atalho'),badge=texto('span','','correcoes-contador')
@@ -16,17 +17,19 @@ export function inicializarCentralCorrecoes(){
   abrir.append(texto('span','Correções'),badge);topo.append(abrir)
   const dialog=document.createElement('dialog');dialog.className='correcao-dialog central-correcoes-dialog';dialog.setAttribute('aria-labelledby','tituloCentralCorrecoes')
   dialog.innerHTML=`<div class="correcao-topo"><div><h2 id="tituloCentralCorrecoes">Correções</h2><p>Pedidos da equipe e respostas do administrador.</p></div><button id="fecharCentralCorrecoes" type="button" class="btn-secondary">Fechar</button></div>
-    <p class="central-correcoes-ajuda">Marcar como visto retira o destaque para toda a equipe. A resposta continua no histórico.</p>
+    <p id="ajudaCentralCorrecoes" class="central-correcoes-ajuda">Marcar como visto retira o destaque para toda a equipe. A resposta continua no histórico.</p>
     <div class="central-correcoes-filtros" role="group" aria-label="Filtrar correções"><button id="correcoesNovas" type="button" aria-pressed="true">Respostas novas</button><button id="correcoesPendentes" type="button" aria-pressed="false">Pendentes</button><button id="correcoesHistorico" type="button" aria-pressed="false">Histórico</button></div>
     <div class="central-correcoes-estado"><p id="estadoCentralCorrecoes" role="status" aria-live="polite"></p><button id="atualizarCentralCorrecoes" type="button" class="inicio-link">Atualizar</button></div>
     <div id="listaCentralCorrecoes" class="central-correcoes-lista"></div><button id="maisCentralCorrecoes" type="button" class="btn-secondary" hidden>Carregar anteriores</button>`
   document.body.append(dialog)
   const el=id=>dialog.querySelector('#'+id)
+  if(admin)el('ajudaCentralCorrecoes').textContent='Acompanhe os pedidos e as respostas. Atenda os pedidos na área Admin.'
   let resumo={nao_vistas:0,pendentes:0},contando=false,seqResumo=0,ultimaConsulta=0,filtro='novas',cursor=null,carregando=false,seqLista=0
   function exibirResumo(){
-    badge.textContent=String(resumo.nao_vistas);badge.hidden=!resumo.nao_vistas
+    const quantidade=admin?resumo.pendentes:resumo.nao_vistas
+    badge.textContent=String(quantidade);badge.hidden=!quantidade
     abrir.setAttribute('aria-label',`Correções: ${resumo.nao_vistas} resposta(s) não vistas e ${resumo.pendentes} pedido(s) pendentes`)
-    abrir.title=resumo.nao_vistas?'Há respostas do administrador para consultar':'Consultar pedidos e respostas'
+    abrir.title=admin?(resumo.pendentes?'Há pedidos da equipe para atender':'Consultar pedidos e respostas'):resumo.nao_vistas?'Há respostas do administrador para consultar':'Consultar pedidos e respostas'
     el('correcoesNovas').textContent=`Respostas novas${resumo.nao_vistas?` (${resumo.nao_vistas})`:''}`
     el('correcoesPendentes').textContent=`Pendentes${resumo.pendentes?` (${resumo.pendentes})`:''}`
   }
@@ -54,8 +57,16 @@ export function inicializarCentralCorrecoes(){
     mensagem(`Pedido de ${pedido.solicitante||'Equipe'}`,pedido.descricao,pedido.criado_em)
     if(!pendente)mensagem('Resposta do administrador',pedido.retorno||'Solicitação atendida.',pedido.atendido_em,true)
     const rodape=texto('footer','','central-correcao-rodape');card.append(rodape)
-    if(pendente)rodape.append(texto('span','Você receberá a resposta aqui.','central-correcao-situacao'))
+    if(pendente&&admin){
+      const atender=texto('a','Abrir corte para corrigir →','central-correcao-atender');atender.href=`admin.html?corte=${encodeURIComponent(pedido.numero_corte)}`
+      atender.addEventListener('click',e=>{
+        const aba=document.getElementById('abaCorrecoesAdmin'),numero=document.getElementById('numeroCorteAdmin'),buscar=document.getElementById('buscarCorteAdmin')
+        if(aba&&numero&&buscar){e.preventDefault();dialog.close();aba.click();numero.value=pedido.numero_corte;buscar.click();numero.scrollIntoView({block:'center',behavior:'smooth'})}
+      });rodape.append(atender)
+    }
+    else if(pendente)rodape.append(texto('span','Você receberá a resposta aqui.','central-correcao-situacao'))
     else if(pedido.visto_em)rodape.append(texto('span','Visto pela equipe','central-correcao-vista'))
+    else if(admin)rodape.append(texto('span','Aguardando leitura da equipe.','central-correcao-situacao'))
     else{
       const visto=texto('button','Marcar como visto','btn-secondary'),estado=texto('p','','central-correcao-situacao');visto.type='button';estado.setAttribute('role','status')
       visto.addEventListener('click',async()=>{
@@ -98,7 +109,7 @@ export function inicializarCentralCorrecoes(){
     el('listaCentralCorrecoes').replaceChildren();el('maisCentralCorrecoes').hidden=true
     dialog.showModal();el('estadoCentralCorrecoes').textContent='Carregando correções...'
     await carregarResumo(true)
-    if(dialog.open)selecionar(resumo.nao_vistas?'novas':resumo.pendentes?'pendentes':'historico')
+    if(dialog.open)selecionar(admin?(resumo.pendentes?'pendentes':'historico'):resumo.nao_vistas?'novas':resumo.pendentes?'pendentes':'historico')
   })
   el('fecharCentralCorrecoes').addEventListener('click',()=>dialog.close())
   dialog.addEventListener('close',()=>{++seqLista;carregando=false})

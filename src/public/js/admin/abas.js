@@ -16,5 +16,5 @@ export function inicializarAbasAdmin(){
   b.addEventListener('click',()=>selecionar(i))
   b.addEventListener('keydown',e=>{let proxima;if(e.key==='ArrowRight')proxima=(i+1)%abas.length;if(e.key==='ArrowLeft')proxima=(i+abas.length-1)%abas.length;if(e.key==='Home')proxima=0;if(e.key==='End')proxima=abas.length-1;if(proxima!==undefined){e.preventDefault();selecionar(proxima,true)}})
  })
- selecionar(0)
+ selecionar(globalThis.location?.hash==='#pedidos'?abas.findIndex(([id])=>id==='abaPedidosAdmin'):0)
 }

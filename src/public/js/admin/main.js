@@ -41,6 +41,12 @@ function iniciarAdmin() {
   inicializarPadronizacao()
   inicializarSolicitacoesAdmin()
   inicializarAvisosAdmin()
+  const cortePedido=new URLSearchParams(globalThis.location?.search||'').get('corte')
+  if(/^[1-9]\d*$/.test(cortePedido||'')){
+    document.getElementById('abaCorrecoesAdmin').click()
+    document.getElementById('numeroCorteAdmin').value=cortePedido
+    document.getElementById('buscarCorteAdmin').click()
+  }
 
   console.log(
     "✅ Painel administrativo inicializado"

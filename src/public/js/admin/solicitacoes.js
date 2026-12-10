@@ -33,7 +33,7 @@ export function inicializarSolicitacoesAdmin() {
           form.addEventListener('submit',async e=>{
             e.preventDefault();if(enviando || !form.reportValidity())return
             enviando=true;salvar.disabled=true;retorno.readOnly=true;estado.textContent='Salvando resposta…'
-            try {await apiPut(`/admin/solicitacoes-correcao/${pedido.id}/atender`,{versao:pedido.versao,retorno:retorno.value});respostas.delete(String(pedido.id));await carregar()}
+            try {await apiPut(`/admin/solicitacoes-correcao/${pedido.id}/atender`,{versao:pedido.versao,retorno:retorno.value});document.dispatchEvent(new Event('correcao-enviada'));respostas.delete(String(pedido.id));await carregar()}
             catch(e){estado.textContent=e.message+' A resposta foi mantida.'}
             finally{enviando=false;salvar.disabled=false;retorno.readOnly=false}
           })
